@@ -1,9 +1,10 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
+from django.contrib import messages
 from django import forms
 from django.db import transaction
 from django.http import JsonResponse
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_http_methods, require_POST
 from features.users.models import DietaryPreference
 from features.users.forms import get_allergy_terms
 from .models import Recipe
@@ -14,6 +15,26 @@ from .suggestions import SuggestionsUnavailable, suggest_recipe_labels
 def recipe_list(request):
     recipes = Recipe.objects.all().order_by('-created_at')
     return render(request, 'recipes.html', {'recipes': recipes})
+
+
+@login_required
+def my_recipes(request):
+    recipes = Recipe.objects.filter(creator=request.user).order_by("-created_at")
+    return render(request, "recipes.html", {"recipes": recipes, "mine": True})
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def recipe_delete(request, pk):
+    recipe = get_object_or_404(Recipe, pk=pk, creator=request.user)
+    if request.method == "POST" and request.POST.get("confirm") == "yes":
+        recipe.delete()
+        messages.success(request, "Recipe deleted.")
+        return redirect("my_recipes")
+    return render(request, "confirm_delete.html", {
+        "item_name": recipe.recipe_name,
+        "cancel_url": "my_recipes",
+    })
 
 
 def recipe_detail(request, pk):
@@ -35,10 +56,8 @@ def recipe_suggestions(request):
         return JsonResponse({"error": exc.messages[0]}, status=400)
     try:
         return JsonResponse(suggest_recipe_labels(lines))
-    except SuggestionsUnavailable:
-        return JsonResponse({
-            "error": "Suggestions are temporarily unavailable. You can enter the dietary tag and allergens manually."
-        }, status=503)
+    except SuggestionsUnavailable as exc:
+        return JsonResponse({"error": str(exc)}, status=503)
 
 
 @login_required

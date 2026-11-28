@@ -67,6 +67,7 @@ Then start the application:
 ```bash
 python manage.py migrate
 python manage.py backfill_gathering_embeddings
+python manage.py prepare_recipe_model
 python manage.py createsuperuser
 python manage.py runserver
 ```
@@ -81,12 +82,12 @@ Selecting a related recipe fills in editable meal details for the gathering.
 
 ### Local recipe suggestions
 
-Install [Ollama](https://ollama.com/download) on the same machine as Django.
-Start Ollama (or run `ollama serve` if it is not already running), then run
-`ollama pull qwen2.5:3b`. The recipe form sends ingredient text to the local
-Ollama service when the author requests suggestions. Review the suggested
-dietary tag and allergens before publishing. Both fields also support manual
-entry when Ollama is unavailable.
+Run `python manage.py prepare_recipe_model` once to download the local Qwen model
+into `data/recipe-model/` (about 6.2 GB). On subsequent starts,
+`python manage.py runserver` is enough. Django loads the model on the first
+suggestion request, which can take longer than later requests. Review the
+suggested dietary tag and allergens before publishing. Both fields also
+support manual entry if the model is unavailable.
 
 Open <http://127.0.0.1:8000>, log in with the account you created, and visit
 **My Profile**. Click **Edit**, enter your information, and save.

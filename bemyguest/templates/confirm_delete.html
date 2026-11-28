@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block title %}Confirm deletion - Be My Guest{% endblock %}
+
+{% block content %}
+  <section class="card">
+    <h2>Are you sure you want to delete it?</h2>
+    <p>{{ item_name }}</p>
+    <form method="post" class="gathering-actions">
+      {% csrf_token %}
+      <a href="{% url cancel_url %}" class="button button-outline">Cancel</a>
+      <button type="submit" name="confirm" value="yes" class="button">Confirm</button>
+    </form>
+  </section>
+{% endblock %}

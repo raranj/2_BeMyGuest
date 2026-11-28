@@ -36,9 +36,11 @@ urlpatterns = [
     path("accounts/logout/", auth_views.LogoutView.as_view(), name="logout"),
     path("", TemplateView.as_view(template_name="home.html"), name="home"),
     path("recipes/", recipe_views.recipe_list, name="recipes"),
+    path("recipes/mine/", recipe_views.my_recipes, name="my_recipes"),
     path("recipes/create/", recipe_views.recipe_create, name="recipe_create"),
     path("recipes/suggestions/", recipe_views.recipe_suggestions, name="recipe_suggestions"),
     path("recipes/<int:pk>/", recipe_views.recipe_detail, name="recipe_detail"),
+    path("recipes/<int:pk>/delete/", recipe_views.recipe_delete, name="recipe_delete"),
 
     path("posts/", post_views.gathering_list, name="posts"),
     path("posts/create/", post_views.gathering_create, name="gathering_create"),
@@ -46,6 +48,7 @@ urlpatterns = [
     path("posts/<int:gathering_id>/", post_views.gathering_detail, name="gathering_detail"),
     path("posts/<int:gathering_id>/edit/", post_views.gathering_edit, name="gathering_edit"),
     path("posts/<int:gathering_id>/cancel/", post_views.gathering_cancel, name="gathering_cancel"),
+    path("posts/<int:gathering_id>/delete/", post_views.gathering_delete, name="gathering_delete"),
     path("invitations/", TemplateView.as_view(template_name="invitations.html"), name="invitations"),
 ]
 

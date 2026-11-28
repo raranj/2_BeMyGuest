@@ -33,9 +33,13 @@ suggestButton.addEventListener("click", async () => {
       headers: {"X-CSRFToken": recipeForm.elements.csrfmiddlewaretoken.value},
       body: new URLSearchParams({ingredients_text: ingredients.value}),
     });
-    const suggestions = await response.json();
+    const suggestions = await response.json().catch(() => null);
     if (ingredientRevision !== revision) return;
-    if (!response.ok) throw new Error(suggestions.error);
+    if (!response.ok || !suggestions) {
+      status.textContent = suggestions?.error
+        ?? "Suggestions could not be loaded. Refresh the page and sign in again if needed.";
+      return;
+    }
     if (dietaryTag.value !== previousTag || allergens.value !== previousAllergens) {
       status.textContent = "Your edits were kept. Request suggestions again to replace them.";
       return;
@@ -51,9 +55,9 @@ suggestButton.addEventListener("click", async () => {
     }));
     evidence.hidden = suggestions.allergens.length === 0;
     hasSuggestions = true;
-    status.textContent = suggestions.allergens.length
+    status.textContent = suggestions.warning ?? (suggestions.allergens.length
       ? "Review the suggested dietary tag and allergens before publishing."
-      : "No likely allergens were identified from the text. Check ingredient labels and preparation before publishing.";
+      : "No likely allergens were identified from the text. Check ingredient labels and preparation before publishing.");
   } catch {
     if (ingredientRevision === revision) {
       status.textContent = "Suggestions could not be loaded. You can complete the fields manually.";

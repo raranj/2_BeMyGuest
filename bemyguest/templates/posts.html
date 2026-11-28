@@ -118,11 +118,13 @@
         {{ gathering.max_guests }}
       </p>
 
-      <a
-        href="{% url 'gathering_detail' gathering.id %}"
-        class="button">
-        View Gathering
-      </a>
+      <div class="gathering-actions">
+        <a href="{% url 'gathering_detail' gathering.id %}" class="button">View Gathering</a>
+        {% if mine %}
+          <a href="{% url 'gathering_delete' gathering.id %}" class="button button-outline"
+             aria-label="Delete {{ gathering.title }}">Delete</a>
+        {% endif %}
+      </div>
 
     </div>
 

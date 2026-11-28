@@ -7,7 +7,7 @@ from django.db import transaction
 from django.db.models import Q
 from django.shortcuts import render, redirect, get_object_or_404
 from django.utils import timezone
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_http_methods, require_POST
 
 from features.users.forms import CommaSeparatedListField, get_allergy_terms
 from features.users.models import Allergy, DietaryPreference, User
@@ -393,8 +393,6 @@ def gathering_cancel(request, gathering_id):
 def my_gatherings(request):
     gatherings = MealGathering.objects.filter(
         host=request.user
-    ).exclude(
-        status="cancelled"
     ).order_by("-date_time")
 
     context = {
@@ -403,3 +401,17 @@ def my_gatherings(request):
     }
 
     return render(request, "posts.html", context)
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def gathering_delete(request, gathering_id):
+    gathering = get_object_or_404(MealGathering, pk=gathering_id, host=request.user)
+    if request.method == "POST" and request.POST.get("confirm") == "yes":
+        gathering.delete()
+        messages.success(request, "Gathering deleted.")
+        return redirect("my_gatherings")
+    return render(request, "confirm_delete.html", {
+        "item_name": gathering.title,
+        "cancel_url": "my_gatherings",
+    })
