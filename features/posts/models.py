@@ -29,13 +29,20 @@ class MealGathering(models.Model):
     date_time = models.DateTimeField()
 
     location = models.CharField(max_length=200)
+    dietary_tags = models.JSONField(default=dict, blank=True)
+    declared_absent_allergens = models.ManyToManyField(
+        "users.Allergy", blank=True, related_name="gatherings_declared_absent"
+    )
+    may_contain_allergens = models.ManyToManyField(
+        "users.Allergy", blank=True, related_name="gatherings_may_contain"
+    )
 
     max_guests = models.PositiveIntegerField(
         validators=[MinValueValidator(1)]
     )
 
     meal_name = models.CharField(
-        max_length=200,
+        max_length=255,
         blank=True
     )
 
@@ -64,3 +71,12 @@ class MealGathering(models.Model):
 
     def __str__(self):
         return self.title
+
+
+class GatheringEmbedding(models.Model):
+    gathering = models.OneToOneField(
+        MealGathering, primary_key=True, on_delete=models.CASCADE, related_name="embedding"
+    )
+    model_revision = models.CharField(max_length=40)
+    source_hash = models.CharField(max_length=64)
+    vector = models.JSONField()

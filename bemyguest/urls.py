@@ -32,11 +32,12 @@ from features.posts import views as post_views
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("user/", include("features.users.urls")),
-    path("accounts/login/", auth_views.LoginView.as_view(), name="login"),
+    path("accounts/login/", auth_views.LoginView.as_view(template_name="login.html"), name="login"),
     path("accounts/logout/", auth_views.LogoutView.as_view(), name="logout"),
     path("", TemplateView.as_view(template_name="home.html"), name="home"),
     path("recipes/", recipe_views.recipe_list, name="recipes"),
     path("recipes/create/", recipe_views.recipe_create, name="recipe_create"),
+    path("recipes/suggestions/", recipe_views.recipe_suggestions, name="recipe_suggestions"),
     path("recipes/<int:pk>/", recipe_views.recipe_detail, name="recipe_detail"),
 
     path("posts/", post_views.gathering_list, name="posts"),

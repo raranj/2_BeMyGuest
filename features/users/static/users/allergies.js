@@ -1,6 +1,6 @@
 (() => {
   const endpoint = document.currentScript.dataset.suggestionsUrl;
-  const stored = document.getElementById('id_allergies');
+  const stored = document.querySelector('[data-allergy-tags]');
   if (!stored) return;
   const form = stored.form;
   const tags = document.createElement('div');
@@ -12,8 +12,8 @@
   input.maxLength = 100;
   input.placeholder = 'Type an allergy and press Enter';
   input.autocomplete = 'off';
-  input.setAttribute('list', 'allergy-suggestions');
-  input.setAttribute('aria-describedby', 'id_allergies_helptext');
+  if (endpoint) input.setAttribute('list', 'allergy-suggestions');
+  input.setAttribute('aria-describedby', `${stored.id}_helptext`);
   const suggestions = document.createElement('datalist');
   suggestions.id = 'allergy-suggestions';
   const status = document.createElement('span');
@@ -48,15 +48,21 @@
     input.value = '';
     suggestions.replaceChildren();
     render();
-    if (terms.length) status.textContent = 'Allergy added. Save profile to keep your changes.';
+    if (terms.length) status.textContent = 'Allergen added.';
     return true;
   }
   selected = [...new Set(stored.value.split(',').map(normalize).filter(Boolean))];
+  const label = stored.labels[0];
   stored.type = 'hidden';
   stored.before(tags, input, suggestions, status);
-  const label = form.querySelector('label[for="id_allergies"]');
   if (label) label.htmlFor = input.id;
   render();
+  stored.addEventListener('change', () => {
+    selected = [...new Set(stored.value.split(',').map(normalize).filter(Boolean))];
+    input.value = '';
+    suggestions.replaceChildren();
+    render();
+  });
   input.addEventListener('keydown', event => {
     if (event.isComposing) return;
     if (event.key === 'Enter' || event.key === ',') {
@@ -67,6 +73,7 @@
   form.addEventListener('submit', event => {
     if (!add()) event.preventDefault();
   });
+  if (!endpoint) return;
   let timer;
   let controller;
   input.addEventListener('input', () => {

@@ -10,11 +10,11 @@ The current version lets you:
 - **share your allergies** using searchable tags, with a shared vocabulary that avoids duplicate terms;
 - **browse recipes** with ingredients, cooking steps, preparation time, servings, and difficulty;
 - **contribute a recipe** with an optional photo, dietary tags, and allergen information;
-- **view your community ratings** as a host and guest, with scores left empty until you are rated.
+- **view your community ratings** as a host and guest, with scores left empty until you are rated;
+- **host and discover meal gatherings** through Community Posts and natural-language search.
 
-Meal gatherings, joining requests, and host approval are part of the intended
-experience. Posts and invitations currently display sample content rather than
-working event-management flows.
+Joining requests and host approval are part of the intended experience. The
+Invitations page currently displays sample content.
 
 Built by Em Bensinger, Chu-Yun Hwang, Karen Huang, and Ranjana Rajagopalan.
 
@@ -22,8 +22,8 @@ Built by Em Bensinger, Chu-Yun Hwang, Karen Huang, and Ranjana Rajagopalan.
 
 ## Run it
 
-Use Python 3.11 or newer. From the folder containing `manage.py`, create an
-environment or activate your existing one.
+Use Python 3.12 for the local search model and its dependencies. From the folder
+containing `manage.py`, create an environment or activate your existing one.
 
 ```powershell
 # Windows PowerShell
@@ -42,8 +42,8 @@ python -m pip install -r requirements.txt
 mkdir -p data
 ```
 
-`requirements.txt` installs Django, python-dotenv, and Pillow. Pillow provides
-image support for recipe uploads through Django's `ImageField`.
+`requirements.txt` installs Django, python-dotenv, Pillow, and Sentence Transformers.
+Pillow provides image support for recipe uploads through Django's `ImageField`.
 
 ### The secret key
 
@@ -66,9 +66,27 @@ Then start the application:
 
 ```bash
 python manage.py migrate
+python manage.py backfill_gathering_embeddings
 python manage.py createsuperuser
 python manage.py runserver
 ```
+
+The backfill command downloads the pinned MiniLM model on first use and stores
+gathering embeddings in SQLite. Run it again after importing gatherings or to
+retry missing or stale embeddings. Community Posts accepts natural-language
+queries and optional location, dietary, and allergen filters. Hosts can declare
+dietary options and allergens a meal may contain. Allergy filters hide posts
+with a matching declaration. Check ingredients and cross-contact with the host.
+Selecting a related recipe fills in editable meal details for the gathering.
+
+### Local recipe suggestions
+
+Install [Ollama](https://ollama.com/download) on the same machine as Django.
+Start Ollama (or run `ollama serve` if it is not already running), then run
+`ollama pull qwen2.5:3b`. The recipe form sends ingredient text to the local
+Ollama service when the author requests suggestions. Review the suggested
+dietary tag and allergens before publishing. Both fields also support manual
+entry when Ollama is unavailable.
 
 Open <http://127.0.0.1:8000>, log in with the account you created, and visit
 **My Profile**. Click **Edit**, enter your information, and save.
@@ -144,9 +162,9 @@ description, ingredients, ordered instructions, preparation/cooking time,
 servings, difficulty, dietary tags, allergens, optional image, and creation time.
 
 The form converts ingredients and instructions entered on separate lines into
-JSON lists. Dietary tags and allergens accept comma-separated text. Recipe
-allergens currently use their own JSON field; they do not yet share the
-profile allergy table or perform automatic dietary matching.
+JSON lists. The dietary tag uses the same choices as the user profile.
+Recipe allergens are stored as normalized names in a JSON list and are added
+to the shared allergy vocabulary when the recipe is published.
 
 Uploaded images are stored under `media/recipes/` and served by Django during
 local development. Production needs separate static/media serving and host

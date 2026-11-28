@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block title %}Create Recipe - Be My Guest{% endblock %}
 
@@ -8,8 +9,11 @@
 
   <h2 style="margin-top: 0; margin-bottom: 1.5rem; font-weight: 700; color: #1b535d;">Create New Recipe</h2>
 
-  <form method="POST" enctype="multipart/form-data">
+  <form method="POST" enctype="multipart/form-data" class="recipe-create-form">
     {% csrf_token %}
+    {% if form.errors %}
+      <div role="alert">{{ form.errors }}</div>
+    {% endif %}
 
     <div style="margin-bottom: 1.25rem;">
       <label for="{{ form.recipe_name.id_for_label }}" style="font-weight: 600; display: block; margin-bottom: 0.35rem; color: #333;">Recipe Name</label>
@@ -41,8 +45,13 @@
     </div>
 
     <div style="margin-bottom: 1.25rem;">
-      <label for="{{ form.ingredients_text.id_for_label }}" style="font-weight: 600; display: block; margin-bottom: 0.35rem; color: #333;">Ingredients (one item per line)</label>
-      <textarea name="ingredients_text" id="{{ form.ingredients_text.id_for_label }}" rows="4" placeholder="3 bananas&#10;180g cake flour&#10;2 eggs" style="width: 100%; padding: 0.6rem; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box;" required>{{ form.ingredients_text.value|default_if_none:'' }}</textarea>
+      {{ form.ingredients_text.as_field_group }}
+      <button type="button" class="button button-outline" id="recipe-suggest"
+              data-url="{% url 'recipe_suggestions' %}" hidden>
+        Suggest dietary tag and allergens
+      </button>
+      <p id="recipe-suggestion-status" role="status"></p>
+      <ul id="recipe-allergen-evidence" hidden></ul>
     </div>
 
     <div style="margin-bottom: 1.25rem;">
@@ -50,14 +59,12 @@
       <textarea name="instructions_text" id="{{ form.instructions_text.id_for_label }}" rows="4" placeholder="Preheat oven to 356°F&#10;Mix wet and dry ingredients&#10;Bake for 40 minutes" style="width: 100%; padding: 0.6rem; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box;" required>{{ form.instructions_text.value|default_if_none:'' }}</textarea>
     </div>
 
-    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.25rem;">
+    <div class="recipe-label-fields">
       <div>
-        <label for="{{ form.dietary_tags_text.id_for_label }}" style="font-weight: 600; display: block; margin-bottom: 0.35rem; color: #333;">Dietary Tags (comma-separated)</label>
-        <input type="text" name="dietary_tags_text" id="{{ form.dietary_tags_text.id_for_label }}" value="{{ form.dietary_tags_text.value|default_if_none:'' }}" placeholder="Vegetarian, Low Sugar" style="width: 100%; padding: 0.6rem; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box;">
+        {{ form.dietary_tag.as_field_group }}
       </div>
       <div>
-        <label for="{{ form.allergens_text.id_for_label }}" style="font-weight: 600; display: block; margin-bottom: 0.35rem; color: #333;">Allergens (comma-separated)</label>
-        <input type="text" name="allergens_text" id="{{ form.allergens_text.id_for_label }}" value="{{ form.allergens_text.value|default_if_none:'' }}" placeholder="Dairy, Gluten, Eggs" style="width: 100%; padding: 0.6rem; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box;">
+        {{ form.allergens_text.as_field_group }}
       </div>
     </div>
 
@@ -71,4 +78,6 @@
     </button>
   </form>
 </div>
+<script src="{% static 'users/allergies.js' %}" defer data-suggestions-url="{% url 'users:allergy_suggestions' %}"></script>
+<script src="{% static 'recipes/suggestions.js' %}" type="module"></script>
 {% endblock %}

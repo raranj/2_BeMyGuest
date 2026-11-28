@@ -34,17 +34,42 @@
 {% if not mine %}
   <form method="get" action="{% url 'posts' %}"
         class="post-search">
-
-    <input
-      type="text"
-      name="q"
-      value="{{ search|default:'' }}"
-      placeholder="Search food, cuisine, or location...">
-
-    <button type="submit" class="button">
-      Search
-    </button>
+    <div>
+      {{ search_form.q.as_field_group }}
+    </div>
+    {% if advanced_filters %}
+      <input type="hidden" name="filters" value="advanced">
+      <fieldset>
+        <legend>Advanced filters</legend>
+        {% for field in search_form %}
+          {% if field.name != 'q' %}
+            <div>{{ field.as_field_group }}</div>
+          {% endif %}
+        {% endfor %}
+      </fieldset>
+    {% endif %}
+    <div class="gathering-actions">
+      <button type="submit" class="button">Search</button>
+      {% if advanced_filters %}
+        <button type="submit" name="filters" value="default" class="button button-outline">
+          {% if has_meal_profile %}Use saved preferences{% else %}Clear filters{% endif %}
+        </button>
+      {% else %}
+        <button type="submit" name="filters" value="open" class="button button-outline">
+          Advanced filters
+        </button>
+      {% endif %}
+    </div>
+    {% if using_saved_filters %}
+      <p class="muted">Using your saved dietary preferences and allergies.</p>
+    {% endif %}
+    {% if allergen_filters_active %}
+      <p class="muted">Allergen filters use host declarations. Check ingredients and cross-contact with the host.</p>
+    {% endif %}
   </form>
+  {% if keyword_fallback %}
+    <p role="status">Semantic search is unavailable for these gatherings. Showing keyword results.</p>
+  {% endif %}
 {% endif %}
 
 <div class="gathering-card-grid">
@@ -103,7 +128,7 @@
 
   {% endfor %}
 
-  {% if not mine and not search %}
+  {% if not mine and not search_active %}
 
     <!-- Existing sample post: Taco Tuesday -->
     <div class="card gathering-post-card">
@@ -171,8 +196,16 @@
 
 {% if mine and not gatherings %}
   <p>You haven't hosted any gatherings yet.</p>
-{% elif search and not gatherings %}
-  <p>No gatherings matched your search.</p>
+{% elif search_active and not search_form.errors and not gatherings %}
+  {% if using_saved_filters %}
+    <p>No gatherings matched with your saved preferences. Open Advanced filters to change the filters for this search.</p>
+  {% else %}
+    <p>No gatherings matched your search.</p>
+  {% endif %}
 {% endif %}
 
+{% if advanced_filters %}
+  <script src="{% static 'users/allergies.js' %}" defer
+          {% if request.user.is_authenticated %}data-suggestions-url="{% url 'users:allergy_suggestions' %}"{% endif %}></script>
+{% endif %}
 {% endblock %}
