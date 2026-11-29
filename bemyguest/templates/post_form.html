@@ -1,0 +1,95 @@
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+  {% if editing %}Edit Gathering{% else %}Create Gathering{% endif %}
+  - Be My Guest
+{% endblock %}
+
+{% block content %}
+
+<a href="{% url 'posts' %}" class="back-link">
+  &larr; Back to Community Posts
+</a>
+
+<h2 style="margin-top: 1.5rem;">
+  {% if editing %}
+    Edit Your Gathering
+  {% else %}
+    Host a Meal Gathering
+  {% endif %}
+</h2>
+
+<p>Bring people together over food!</p>
+
+<div class="card gathering-form-card">
+
+  <div class="card__header">
+    <h3 style="margin: 0;">Gathering Information</h3>
+  </div>
+
+  <div class="card__body">
+
+    <form method="post" enctype="multipart/form-data" id="gathering-form">
+      {% csrf_token %}
+
+      {{ form.non_field_errors }}
+
+      <div class="gathering-form-fields">
+
+        {% for field in form %}
+
+          <div class="gathering-field">
+
+            <label for="{{ field.id_for_label }}">
+              {{ field.label }}
+            </label>
+
+            {{ field }}
+            {% if field.name == "use_recipe_image" %}
+              <img id="recipe-photo-preview" alt="Related recipe photo" width="160" hidden>
+            {% endif %}
+
+            {% if field.help_text %}
+              <small>{{ field.help_text }}</small>
+            {% endif %}
+
+            {% if field.errors %}
+              <div class="form-errors">
+                {{ field.errors }}
+              </div>
+            {% endif %}
+
+          </div>
+
+        {% endfor %}
+
+      </div>
+
+      <div class="gathering-actions">
+
+        <button type="submit" class="button">
+          {% if editing %}
+            Save Changes
+          {% else %}
+            Create Gathering
+          {% endif %}
+        </button>
+
+        <a href="{% url 'posts' %}"
+           class="button button-outline">
+          Cancel
+        </a>
+
+      </div>
+
+    </form>
+
+  </div>
+</div>
+
+{{ form.recipe_defaults|json_script:"gathering-recipe-defaults" }}
+<script src="{% static 'users/allergies.js' %}" defer data-suggestions-url="{% url 'users:allergy_suggestions' %}"></script>
+<script src="{% static 'posts/recipe-autofill.js' %}" type="module"></script>
+{% endblock %}

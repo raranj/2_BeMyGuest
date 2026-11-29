@@ -1,9 +1,42 @@
 /* Typography & Core Body */
+:root {
+  --ink-black: #001524;        /* Deep ultra-dark blue[cite: 1] */
+  --stormy-teal: #15616D;      /* Standard teal[cite: 1] */
+  --stormy-teal-dark: #0F434B; /* Darker teal for maximum contrast */
+  --papaya-whip: #FFECD1;      /* Light yellow fill[cite: 1] */
+  --papaya-whip-light: #FFF6E8;
+  --off-white: #FDFBF7;
+  --harvest-orange: #D95D00;
+  --brandy: #78290F;           /* Spiced dark brown[cite: 1] */
+  --white: #ffffff;
+  --border-light: #EAD0B3;
+  --radius: 12px;
+}
+
 body {
+  font-family: "PT Sans", sans-serif;
   color: var(--ink-black);
-  background: var(--papaya-whip);
+  background: var(--off-white) !important;
   line-height: 1.6;
 }
+
+.calistoga-regular {
+  font-family: "Calistoga", serif;
+  font-weight: 400;
+  font-style: normal;
+}
+
+h1, h2, h3, h4, h5, h6,
+.recipe-card h3,
+.card h4,
+.brand__title,
+.nav a,
+.auth-nav a,
+.auth-nav button {
+  font-family: "Calistoga", serif !important;
+  font-weight: 400 !important;
+}
+
 
 h1, h2, h3, h4, h5 {
   color: var(--ink-black);
@@ -67,6 +100,36 @@ h1, h2, h3, h4, h5 {
   gap: 0.5rem;
 }
 
+/* Navigation Bar Link Hover & Active Overrides */
+.site-header .nav a,
+.nav a {
+  transition: background-color 0.2s ease, color 0.2s ease;
+  border-radius: 999px;
+  padding: 0.4rem 0.85rem;
+}
+
+/* Hover State: White Background with Stormy Teal Text */
+.site-header .nav a:hover,
+.nav a:hover {
+  background-color: var(--white) !important;
+  color: var(--stormy-teal) !important;
+  text-decoration: none !important;
+}
+
+/* Active Tab State: Solid White Pill or Active Underline */
+.site-header .nav a.active,
+.nav a.active {
+  background-color: var(--white) !important;
+  color: var(--stormy-teal) !important;
+  font-weight: 600;
+}
+
+/* Clear any pseudo-element underline backgrounds (like red bottom bars) */
+.site-header .nav a::after,
+.nav a::after {
+  background-color: transparent !important;
+}
+
 /* Main Layout & Cards */
 .main-content {
   padding: 2rem 0;
@@ -74,27 +137,32 @@ h1, h2, h3, h4, h5 {
 }
 
 .card {
-  background: var(--white);
-  border: 1px solid var(--border-light);
+  background: var(--papaya-whip-light);
+  border: 1.5px solid var(--stormy-teal-dark); /* Darker blue border */
   border-radius: var(--radius);
-  box-shadow: 0 4px 16px rgba(0, 21, 36, 0.04);
+  box-shadow: 0 4px 14px rgba(0, 21, 36, 0.08);
   overflow: hidden;
 }
 
+.card-grid .card {
+  margin-top: 0 !important;
+}
+
 .card + .card {
-  margin-top: 1.25rem;
+  margin-top: 0;
 }
 
 .card__header {
   padding: 1rem 1.25rem;
-  border-bottom: 1px solid var(--border-light);
+  border-bottom: 1.5px solid var(--stormy-teal-dark);
   font-weight: 700;
-  color: var(--ink-black);
-  background: var(--surface-tint);
+  color: var(--ink-black); /* High-contrast ultra-dark blue[cite: 1] */
+  background: var(--papaya-whip);
 }
 
 .card__body {
   padding: 1.25rem;
+  color: var(--ink-black); /* Dark blue text inside card body[cite: 1] */
 }
 
 /* Posts & Recipe Cards (From Wireframes) */
@@ -102,27 +170,82 @@ h1, h2, h3, h4, h5 {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   gap: 1.5rem;
+  align-items: start; /* Locks all cards to the top of the grid */
 }
 
 .recipe-card {
-  background: var(--white);
-  border-radius: var(--radius);
-  border: 1px solid var(--border-light);
+  background: var(--papaya-whip-light, #FFF6E8);
+  border-radius: var(--radius, 12px);
+  border: 1.5px solid var(--stormy-teal-dark, #0F434B);
   overflow: hidden;
   display: flex;
   flex-direction: column;
 }
 
+.recipe-card + .recipe-card {
+  margin-top: 0 !important;
+}
+
 .recipe-card__image {
-  width: 100%;
-  height: 180px;
-  object-fit: cover;
-  background-color: var(--papaya-whip);
+  width: 100% !important;
+  height: 180px !important;
+  object-fit: cover !important;
+  background-color: var(--stormy-teal-dark, #0F434B);
+  position: relative;
+  overflow: hidden;
+}
+
+.recipe-card__image img {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
 }
 
 .recipe-card__content {
   padding: 1rem;
   flex-grow: 1;
+}
+
+/* High Contrast Links inside Cards */
+.card a, .recipe-card a {
+  color: var(--stormy-teal-dark);
+  font-weight: 700;
+}
+
+.card a:hover, .recipe-card a:hover {
+  color: var(--brandy); /* Warm brown hover state[cite: 1] */
+}
+
+.card-grid,
+.row,
+.posts-container {
+  display: grid !important;
+  align-items: start !important;       /* Vertical top alignment */
+  align-content: start !important;     /* Prevents grid tracks from spreading vertically */
+  justify-content: start;
+}
+
+.card {
+  align-self: start !important;        /* Prevents individual cards from stretching/centering */
+  margin-bottom: 0;
+}
+
+/* Posts Page Grid & Recipe Card Layout Alignment */
+.card-grid {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+  gap: 1.5rem;
+  align-items: start !important;
+  align-content: start !important;
+}
+
+.card {
+  align-self: start !important;
+  background-color: var(--card-bg, #FFF6E8);
+  border: 2px solid var(--stormy-teal);
+  border-radius: var(--radius);
+  box-shadow: 0 4px 12px rgba(0, 21, 36, 0.05);
 }
 
 /* Footer Styling */
@@ -151,5 +274,287 @@ h1, h2, h3, h4, h5 {
     width: 100%;
     justify-content: flex-start;
     overflow-x: auto;
+  }
+}
+
+
+
+
+
+/* ===== Meal Gathering Demo Pages ===== */
+
+.page-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.page-heading h2,
+.page-heading h4 {
+  margin: 0 0 0.5rem;
+}
+
+.gathering-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.gathering-actions form {
+  margin: 0;
+}
+
+.gathering-actions .button {
+  margin-bottom: 0;
+}
+
+.gathering-card-grid {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit, minmax(min(100%, 300px), 1fr)
+  );
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.gathering-post-card {
+  padding: 1.25rem;
+  background: var(--papaya-whip-light);
+  border: 2px solid var(--stormy-teal);
+  border-radius: var(--radius);
+}
+
+.gathering-post-card h4 {
+  font-size: 1.2rem;
+}
+
+.gathering-card-image {
+  width: 100%;
+  height: 190px;
+  object-fit: cover;
+  border-radius: 8px;
+  margin: 1rem 0;
+}
+
+.gathering-detail,
+.gathering-form-card {
+  max-width: 850px;
+  margin: 1rem auto;
+}
+
+.gathering-detail-image {
+  display: block;
+  width: 100%;
+  max-height: 360px;
+  object-fit: cover;
+  border-radius: 10px;
+  margin-bottom: 1.5rem;
+}
+
+.gathering-info-grid {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit, minmax(240px, 1fr)
+  );
+  gap: 0.5rem 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.gathering-form-fields {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit, minmax(min(100%, 280px), 1fr)
+  );
+  gap: 1.25rem;
+  margin-bottom: 1.5rem;
+}
+
+.gathering-field label {
+  display: block;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+
+.gathering-field input,
+.gathering-field select,
+.gathering-field textarea {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  border: 1px solid var(--border-light);
+  border-radius: 8px;
+  padding: 0.65rem;
+  background: white;
+}
+
+.gathering-field input[type="checkbox"] {
+  width: auto;
+}
+
+.gathering-field small {
+  display: block;
+  margin-top: 0.25rem;
+}
+
+.form-errors {
+  color: var(--brandy);
+  margin-top: 0.5rem;
+}
+
+.post-search {
+  display: grid;
+  gap: 0.75rem;
+  margin-bottom: 2rem;
+}
+
+.post-search label {
+  display: block;
+}
+
+.post-search input[type="text"],
+.post-search select {
+  width: 100%;
+}
+
+.post-search fieldset {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.post-search button {
+  justify-self: start;
+}
+
+.recipe-create-form #id_ingredients_text,
+.recipe-label-fields input,
+.recipe-label-fields select {
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.recipe-create-form [hidden] {
+  display: none;
+}
+
+.recipe-label-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.recipe-label-fields > div {
+  min-width: 0;
+}
+
+.allergy-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.allergy-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  overflow-wrap: anywhere;
+}
+
+.allergy-tag button {
+  padding: 0.1rem 0.4rem;
+  font-size: 1rem;
+}
+
+#recipe-photo-preview[hidden] {
+  display: none;
+}
+
+.back-link {
+  display: inline-block;
+  color: var(--stormy-teal);
+  font-weight: 700;
+  text-decoration: none;
+  margin-bottom: 0.5rem;
+}
+
+@media (max-width: 600px) {
+  .gathering-info-grid,
+  .gathering-form-fields {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* ===== Invitations Demo ===== */
+
+.invitation-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.invitation-grid .card {
+  margin-top: 0;
+  min-width: 0;
+}
+
+.invitation-item {
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.invitation-item:first-child {
+  padding-top: 0;
+}
+
+.invitation-item:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.invitation-item h4 {
+  font-size: 1.15rem;
+  margin-bottom: 0.5rem;
+}
+
+.invitation-item p {
+  margin-bottom: 0.75rem;
+}
+
+.invitation-response {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.invitation-response .button {
+  margin-bottom: 0;
+}
+
+.invitation-status {
+  font-weight: 700;
+  margin-top: 0.75rem;
+}
+
+.status-accepted {
+  color: #217346;
+}
+
+.status-declined {
+  color: var(--brandy);
+}
+
+@media (max-width: 768px) {
+  .invitation-grid {
+    grid-template-columns: 1fr;
   }
 }
