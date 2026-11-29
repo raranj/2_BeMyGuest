@@ -10,11 +10,19 @@ The current version lets you:
 - **share your allergies** using searchable tags, with a shared vocabulary that avoids duplicate terms;
 - **browse recipes** with ingredients, cooking steps, preparation time, servings, and difficulty;
 - **contribute a recipe** with an optional photo, dietary tags, and allergen information;
+<<<<<<< HEAD
 - **view your community ratings** as a host and guest, with scores left empty until you are rated.
 
 Meal gatherings, joining requests, and host approval are part of the intended
 experience. Posts and invitations currently display sample content rather than
 working event-management flows.
+=======
+- **view your community ratings** as a host and guest, with scores left empty until you are rated;
+- **host and discover meal gatherings** through Community Posts and natural-language search.
+
+Joining requests and host approval are part of the intended experience. The
+Invitations page currently displays sample content.
+>>>>>>> b173e56de1b99b9d7e5ab40cf697d633a6db6bc7
 
 Built by Em Bensinger, Chu-Yun Hwang, Karen Huang, and Ranjana Rajagopalan.
 
@@ -22,14 +30,23 @@ Built by Em Bensinger, Chu-Yun Hwang, Karen Huang, and Ranjana Rajagopalan.
 
 ## Run it
 
+<<<<<<< HEAD
 Use Python 3.11 or newer. From the folder containing `manage.py`, create an
 environment or activate your existing one.
+=======
+Use Python 3.12 for the local search model and its dependencies. From the folder
+containing `manage.py`, create an environment or activate your existing one.
+>>>>>>> b173e56de1b99b9d7e5ab40cf697d633a6db6bc7
 
 ```powershell
 # Windows PowerShell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
+<<<<<<< HEAD
+python -m pip install Pillow
+=======
+>>>>>>> b173e56de1b99b9d7e5ab40cf697d633a6db6bc7
 New-Item -ItemType Directory -Force data
 ```
 
@@ -39,11 +56,20 @@ On macOS or Linux, the equivalent setup is:
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
+<<<<<<< HEAD
+python -m pip install Pillow
 mkdir -p data
 ```
 
-`requirements.txt` installs Django, python-dotenv, and Pillow. Pillow provides
-image support for recipe uploads through Django's `ImageField`.
+Pillow is required by the recipe model's `ImageField` but is not yet listed in
+`requirements.txt`.
+=======
+mkdir -p data
+```
+
+`requirements.txt` installs Django, python-dotenv, Pillow, and Sentence Transformers.
+Pillow provides image support for recipe uploads through Django's `ImageField`.
+>>>>>>> b173e56de1b99b9d7e5ab40cf697d633a6db6bc7
 
 ### The secret key
 
@@ -66,10 +92,35 @@ Then start the application:
 
 ```bash
 python manage.py migrate
+<<<<<<< HEAD
+=======
+python manage.py backfill_gathering_embeddings
+python manage.py prepare_recipe_model
+>>>>>>> b173e56de1b99b9d7e5ab40cf697d633a6db6bc7
 python manage.py createsuperuser
 python manage.py runserver
 ```
 
+<<<<<<< HEAD
+=======
+The backfill command downloads the pinned MiniLM model on first use and stores
+gathering embeddings in SQLite. Run it again after importing gatherings or to
+retry missing or stale embeddings. Community Posts accepts natural-language
+queries and optional location, dietary, and allergen filters. Hosts can declare
+dietary options and allergens a meal may contain. Allergy filters hide posts
+with a matching declaration. Check ingredients and cross-contact with the host.
+Selecting a related recipe fills in editable meal details for the gathering.
+
+### Local recipe suggestions
+
+Run `python manage.py prepare_recipe_model` once to download the local Qwen model
+into `data/recipe-model/` (about 6.2 GB). On subsequent starts,
+`python manage.py runserver` is enough. Django loads the model on the first
+suggestion request, which can take longer than later requests. Review the
+suggested dietary tag and allergens before publishing. Both fields also
+support manual entry if the model is unavailable.
+
+>>>>>>> b173e56de1b99b9d7e5ab40cf697d633a6db6bc7
 Open <http://127.0.0.1:8000>, log in with the account you created, and visit
 **My Profile**. Click **Edit**, enter your information, and save.
 Public sign-up is not implemented; administrators can create additional accounts
@@ -144,9 +195,15 @@ description, ingredients, ordered instructions, preparation/cooking time,
 servings, difficulty, dietary tags, allergens, optional image, and creation time.
 
 The form converts ingredients and instructions entered on separate lines into
+<<<<<<< HEAD
 JSON lists. Dietary tags and allergens accept comma-separated text. Recipe
 allergens currently use their own JSON field; they do not yet share the
 profile allergy table or perform automatic dietary matching.
+=======
+JSON lists. The dietary tag uses the same choices as the user profile.
+Recipe allergens are stored as normalized names in a JSON list and are added
+to the shared allergy vocabulary when the recipe is published.
+>>>>>>> b173e56de1b99b9d7e5ab40cf697d633a6db6bc7
 
 Uploaded images are stored under `media/recipes/` and served by Django during
 local development. Production needs separate static/media serving and host

@@ -1,5 +1,6 @@
 
 {% extends "base.html" %}
+{% load static %}
 
 {% block title %}
   {% if editing %}Edit Gathering{% else %}Create Gathering{% endif %}
@@ -30,7 +31,7 @@
 
   <div class="card__body">
 
-    <form method="post" enctype="multipart/form-data">
+    <form method="post" enctype="multipart/form-data" id="gathering-form">
       {% csrf_token %}
 
       {{ form.non_field_errors }}
@@ -46,6 +47,9 @@
             </label>
 
             {{ field }}
+            {% if field.name == "use_recipe_image" %}
+              <img id="recipe-photo-preview" alt="Related recipe photo" width="160" hidden>
+            {% endif %}
 
             {% if field.help_text %}
               <small>{{ field.help_text }}</small>
@@ -85,4 +89,7 @@
   </div>
 </div>
 
+{{ form.recipe_defaults|json_script:"gathering-recipe-defaults" }}
+<script src="{% static 'users/allergies.js' %}" defer data-suggestions-url="{% url 'users:allergy_suggestions' %}"></script>
+<script src="{% static 'posts/recipe-autofill.js' %}" type="module"></script>
 {% endblock %}

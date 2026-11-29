@@ -5,7 +5,7 @@
 
 {% block content %}
 <div class="row" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
-  <h2 style="margin: 0; font-weight: 700;">Recipe Collection</h2>
+  <h2 style="margin: 0; font-weight: 700;">{% if mine %}My Recipes{% else %}Recipe Collection{% endif %}</h2>
 
   <div style="display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;">
     <div style="display: flex; align-items: center; gap: 0.5rem;">
@@ -15,6 +15,11 @@
         <option value="oldest">Oldest</option>
         </select>
     </div>
+    {% if mine %}
+      <a href="{% url 'recipes' %}" class="button button-outline">All Recipes</a>
+    {% else %}
+      <a href="{% url 'my_recipes' %}" class="button button-outline">My Recipes</a>
+    {% endif %}
     <a href="{% url 'recipe_create' %}" class="button" style="background-color: var(--stormy-teal, #1b535d); color: white; border-radius: 9999px; padding: 0.5rem 1.5rem; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center;">
       Create New Recipe
     </a>
@@ -39,10 +44,16 @@
       <span class="badge primary" style="margin-bottom: 0.5rem;">{{ recipe.difficulty }}</span>
       <h3 style="margin-top: 0.25rem; margin-bottom: 0.5rem; font-size: 1.2rem;"><a href="{% url 'recipe_detail' recipe.pk %}">{{ recipe.recipe_name }}</a></h3>
       <p class="muted" style="font-size: 0.9rem; margin-bottom: 0; color: var(--ink-black); line-height: 1.4;">{{ recipe.description }}</p>
+      {% if mine %}
+        <div class="gathering-actions">
+          <a href="{% url 'recipe_delete' recipe.pk %}" class="button button-outline"
+             aria-label="Delete {{ recipe.recipe_name }}">Delete</a>
+        </div>
+      {% endif %}
     </div>
   </div>
   {% empty %}
-  <p class="muted">No recipes found.</p>
+  <p class="muted">{% if mine %}You haven't created any recipes yet.{% else %}No recipes found.{% endif %}</p>
   {% endfor %}
 </div>
 {% endblock %}

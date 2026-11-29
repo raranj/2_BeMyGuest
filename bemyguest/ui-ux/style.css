@@ -407,15 +407,74 @@ h1, h2, h3, h4, h5 {
 }
 
 .post-search {
-  display: flex;
+  display: grid;
   gap: 0.75rem;
-  flex-wrap: wrap;
   margin-bottom: 2rem;
 }
 
-.post-search input {
-  flex: 1;
-  min-width: 200px;
+.post-search label {
+  display: block;
+}
+
+.post-search input[type="text"],
+.post-search select {
+  width: 100%;
+}
+
+.post-search fieldset {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.post-search button {
+  justify-self: start;
+}
+
+.recipe-create-form #id_ingredients_text,
+.recipe-label-fields input,
+.recipe-label-fields select {
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.recipe-create-form [hidden] {
+  display: none;
+}
+
+.recipe-label-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.recipe-label-fields > div {
+  min-width: 0;
+}
+
+.allergy-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.allergy-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  overflow-wrap: anywhere;
+}
+
+.allergy-tag button {
+  padding: 0.1rem 0.4rem;
+  font-size: 1rem;
+}
+
+#recipe-photo-preview[hidden] {
+  display: none;
 }
 
 .back-link {

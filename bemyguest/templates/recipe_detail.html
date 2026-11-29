@@ -20,11 +20,11 @@
 
   {% if recipe.dietary_tags or recipe.allergens %}
     <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-bottom: 1.25rem;">
-      {% for tag in recipe.dietary_tags %}
+      {% for tag in dietary_tags %}
         <span class="badge" style="background-color: #e6f4ea; color: #137333;">{{ tag }}</span>
       {% endfor %}
       {% for allergen in recipe.allergens %}
-        <span class="badge" style="background-color: #fce8e6; color: #c5221f;">Contains: {{ allergen }}</span>
+        <span class="badge" style="background-color: #fce8e6; color: #c5221f;">May contain {{ allergen }}</span>
       {% endfor %}
     </div>
   {% endif %}

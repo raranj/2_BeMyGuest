@@ -69,6 +69,12 @@
         <p>{{ gathering.meal_description }}</p>
         {% endif %}
 
+        {% with allergens=gathering.may_contain_allergens.all %}
+          {% if allergens %}
+            <p><strong>Allergens this meal may contain</strong> {{ allergens|join:", " }}</p>
+          {% endif %}
+        {% endwith %}
+
         {% if gathering.recipe %}
         <p>
             <a
