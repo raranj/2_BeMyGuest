@@ -1,0 +1,63 @@
+{% extends "admin/base_site.html" %}
+
+{% block breadcrumbs %}
+  <div class="breadcrumbs">
+    <a href="{% url 'admin:index' %}">Home</a> › AI evaluation dashboard
+  </div>
+{% endblock %}
+
+{% block content %}
+  {% if report %}
+    <p><time datetime="{{ report.generated_at }}">{{ report.generated_at }}</time> · {{ report.hardware }} · {{ report.software }}</p>
+    <p>{{ method }}</p>
+
+    <h2>Benchmark results</h2>
+    <div style="overflow-x: auto">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">AI feature</th>
+            <th scope="col">Matches</th>
+            <th scope="col">Median (ms)</th>
+            <th scope="col">p95 (ms)</th>
+            <th scope="col">Timed requests</th>
+            <th scope="col">Failed or fallback</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for feature in report.features %}
+            <tr>
+              <th scope="row">{{ feature.label }}</th>
+              <td>{{ feature.correct }}/{{ feature.total }} ({{ feature.accuracy|floatformat:1 }}%)</td>
+              <td>{% if feature.samples %}{{ feature.median_ms|floatformat:1 }}{% else %}Unavailable{% endif %}</td>
+              <td>{% if feature.samples %}{{ feature.p95_ms|floatformat:1 }}{% else %}Unavailable{% endif %}</td>
+              <td>{{ feature.samples }}</td>
+              <td>{{ feature.failures }} ({{ feature.fallbacks }} fallback)</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% with recipe=report.features.1 %}
+      <p>Recipe suggestions matched {{ recipe.tag_matches }}/{{ recipe.total }} dietary tags and {{ recipe.allergens_match }}/{{ recipe.total }} allergen sets.</p>
+    {% endwith %}
+
+    <figure style="margin: 24px 0">
+      <img src="{% url 'dashboard_chart' 'accuracy' %}" alt="Match accuracy by feature. Values appear in the results table above." width="1200" height="480" style="max-width: 100%; height: auto">
+    </figure>
+    <figure style="margin: 24px 0">
+      <img src="{% url 'dashboard_chart' 'latency' %}" alt="Median and p95 response latency by feature on a logarithmic axis. Values appear in the results table above." width="1200" height="480" style="max-width: 100%; height: auto">
+    </figure>
+
+    <h2>Models</h2>
+    <ul>
+      {% for feature in report.features %}
+        <li>{{ feature.label }} · {{ feature.model }} · <code>{{ feature.revision }}</code></li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p>No benchmark results are available yet.</p>
+    <p>Run <code>python manage.py evaluate_ai --settings=bemyguest.settings.benchmark</code> to populate this page.</p>
+  {% endif %}
+{% endblock %}

@@ -26,6 +26,23 @@ Invitations page currently displays sample content.
 
 Built by Em Bensinger, Chu-Yun Hwang, Karen Huang, and Ranjana Rajagopalan.
 
+## AI evaluation dashboard
+
+Sign in as a superuser and open `/admin/dashboard/` to see the latest match
+accuracy and response latency for Community Posts search and recipe suggestions.
+The [poster summary](docs/evaluation/summary.md) includes the measured results
+and two chart images.
+
+With both local models prepared, run the benchmark from the project root:
+
+```bash
+python manage.py evaluate_ai --settings=bemyguest.settings.benchmark --poster-dir docs/evaluation
+```
+
+The benchmark uses synthetic cases in an in-memory database and writes the
+dashboard report to `data/dashboard/latest.json`. Omit `--poster-dir` to update
+the dashboard without replacing the poster files.
+
 ---
 
 ## Run it

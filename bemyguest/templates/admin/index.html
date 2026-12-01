@@ -1,0 +1,8 @@
+{% extends "admin/index.html" %}
+
+{% block content %}
+  {% if user.is_active and user.is_superuser %}
+    <p><a href="{% url 'dashboard' %}">AI evaluation dashboard</a></p>
+  {% endif %}
+  {{ block.super }}
+{% endblock %}

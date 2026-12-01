@@ -28,8 +28,11 @@ from django.views.generic import TemplateView
 
 from features.recipes import views as recipe_views
 from features.posts import views as post_views
+from features.dashboard import views as dashboard_views
 
 urlpatterns = [
+    path("admin/dashboard/", dashboard_views.dashboard, name="dashboard"),
+    path("admin/dashboard/<str:metric>.png", dashboard_views.chart, name="dashboard_chart"),
     path("admin/", admin.site.urls),
     path("user/", include("features.users.urls")),
     path("accounts/login/", auth_views.LoginView.as_view(template_name="login.html"), name="login"),

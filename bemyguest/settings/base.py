@@ -33,7 +33,10 @@ INSTALLED_APPS = [
     "features.posts",
     "features.invitations",
     "features.users",
+    "features.dashboard",
 ]
+
+DASHBOARD_RESULTS = BASE_DIR / "data" / "dashboard" / "latest.json"
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
