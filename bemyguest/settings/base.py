@@ -10,6 +10,7 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
+import json
 import os
 from pathlib import Path
 from dotenv import load_dotenv
@@ -29,11 +30,23 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "django.contrib.sites",
+    "allauth",
+    "allauth.account",
+    "allauth.socialaccount",
+    "allauth.socialaccount.providers.google",
     "features.recipes",
     "features.posts",
     "features.invitations",
     "features.users",
     "features.dashboard",
+]
+
+SITE_ID = 1
+
+AUTHENTICATION_BACKENDS = [
+    "django.contrib.auth.backends.ModelBackend",
+    "allauth.account.auth_backends.AuthenticationBackend",
 ]
 
 DASHBOARD_RESULTS = BASE_DIR / "data" / "dashboard" / "latest.json"
@@ -46,6 +59,7 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "allauth.account.middleware.AccountMiddleware",
 ]
 
 ROOT_URLCONF = "bemyguest.urls"
@@ -118,3 +132,35 @@ LOGOUT_REDIRECT_URL = "login"
 
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
+
+# Google OAuth / django-allauth settings
+SOCIALACCOUNT_LOGIN_ON_GET = True
+
+_google_client_id = os.environ.get("GOOGLE_CLIENT_ID", "")
+_google_client_secret = os.environ.get("GOOGLE_CLIENT_SECRET", "")
+
+_google_json_path = os.environ.get("GOOGLE_CLIENT_SECRET_FILE", "")
+if _google_json_path and Path(_google_json_path).exists():
+    with open(_google_json_path, "r", encoding="utf-8") as f:
+        _creds_data = json.load(f)
+        _creds = _creds_data.get("web") or _creds_data.get("installed") or {}
+        _google_client_id = _creds.get("client_id", _google_client_id)
+        _google_client_secret = _creds.get("client_secret", _google_client_secret)
+
+SOCIALACCOUNT_PROVIDERS = {
+    "google": {
+        "APP": {
+            "client_id": _google_client_id,
+            "secret": _google_client_secret,
+            "key": "",
+        },
+        "SCOPE": [
+            "profile",
+            "email",
+        ],
+        "AUTH_PARAMS": {
+            "access_type": "online",
+        },
+        "OAUTH_PKCE_ENABLED": True,
+    }
+}
