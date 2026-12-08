@@ -6,6 +6,7 @@ from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
 from django.contrib.auth import views as auth_views
+from allauth.account.views import SignupView
 from django.urls import include, path
 from django.views.generic import TemplateView
 
@@ -20,6 +21,7 @@ urlpatterns = [
     path("user/", include("features.users.urls")),
     path("accounts/login/", auth_views.LoginView.as_view(template_name="login.html"), name="login"),
     path("accounts/logout/", auth_views.LogoutView.as_view(), name="logout"),
+    path("accounts/signup/", SignupView.as_view(template_name="signup.html"), name="account_signup"),
     path("accounts/", include("allauth.urls")),
     path("", TemplateView.as_view(template_name="home.html"), name="home"),
     path("recipes/", recipe_views.recipe_list, name="recipes"),

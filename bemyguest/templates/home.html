@@ -6,31 +6,32 @@
 
 {% block content %}
 <div class="card" style="padding: 2.5rem 2rem;">
-  <!-- Flex container forced with !important to prevent Skeleton/CSS framework column stacking -->
-  <div class="row" style="display: flex !important; flex-direction: row !important; align-items: center !important; justify-content: space-between !important; gap: 2rem !important;">
+    <!-- Flex container forced with !important to prevent Skeleton/CSS framework column stacking -->
+    <div class="row"
+         style="display: flex !important; flex-direction: row !important; align-items: center !important; justify-content: space-between !important; gap: 2rem !important;">
 
-    <!-- Left Side: Welcome Text & Action Buttons -->
-    <div style="flex: 1 1 50% !important; min-width: 0 !important; margin-left: 0 !important;">
-      <h1 style="color: var(--ink-black); font-size: 2.2rem; margin-bottom: 1rem;">Welcome to Be My Guest</h1>
-      <p style="font-size: 1.15rem; color: var(--ink-black); margin-bottom: 1.75rem;">
-        A cozy, fun way to post events and meet up with people over food. Discover community recipes, share your gatherings, and connect with friends.
-      </p>
-      {% if not current_user.is_authenticated %}
-      <div style="display: flex; gap: 1rem;">
-        <!-- Solid dark teal for high contrast -->
-        <a href="#" class="button">Log In</a>
+        <!-- Left Side: Welcome Text & Action Buttons -->
+        <div style="flex: 1 1 50% !important; min-width: 0 !important; margin-left: 0 !important;">
+            <h1 style="color: var(--ink-black); font-size: 2.2rem; margin-bottom: 1rem;">Welcome to Be My Guest</h1>
+            <p style="font-size: 1.15rem; color: var(--ink-black); margin-bottom: 1.75rem;">
+                A cozy, fun way to post events and meet up with people over food. Discover community recipes, share your
+                gatherings, and connect with friends.
+            </p>
+            {% if not user.is_authenticated %}
+            <div style="display: flex; gap: 1rem;">
+                <a href="{% url 'login' %}" class="button">Log In</a>
+                <a href="{% url 'account_signup' %}"
+                   class="button button-secondary">Sign Up</a>
+            </div>
+            {% endif %}
+        </div>
 
-        <!-- Warm accent button for Sign Up -->
-        <a href="#" class="button button-secondary">Sign Up</a>
-      </div>
-      {% endif %}
+        <!-- Right Side: Branding / Logo Box -->
+        <div style="flex: 1 1 45% !important; min-width: 0 !important; margin-left: 0 !important; text-align: center;">
+            <img src="{% static 'images/BeMyGuestLandingPageGraphic.png' %}" alt="Be My Guest Branding Graphic"
+                 style="max-width: 100%; height: auto; border-radius: var(--radius); display: block; margin: 0 auto;">
+        </div>
+
     </div>
-
-    <!-- Right Side: Branding / Logo Box -->
-    <div style="flex: 1 1 45% !important; min-width: 0 !important; margin-left: 0 !important; text-align: center;">
-      <img src="{% static 'images/BeMyGuestLandingPageGraphic.png' %}" alt="Be My Guest Branding Graphic" style="max-width: 100%; height: auto; border-radius: var(--radius); display: block; margin: 0 auto;">
-    </div>
-
-  </div>
 </div>
 {% endblock %}

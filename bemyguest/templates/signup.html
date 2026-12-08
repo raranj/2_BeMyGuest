@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block title %}Sign Up - Be My Guest{% endblock %}
+
+{% block content %}
+<section class="card">
+    <h1 class="card__header">Sign Up</h1>
+
+    <div class="card__body">
+        <p>
+            Create your Be My Guest account to discover recipes,
+            host gatherings, and connect with others over food.
+        </p>
+
+        <form method="post" action="{% url 'account_signup' %}">
+            {% csrf_token %}
+            {{ form.as_p }}
+            {{ redirect_field }}
+
+            <button type="submit" class="button">Sign Up</button>
+        </form>
+
+        <p>
+            Already have an account?
+            <a href="{% url 'login' %}">Log In</a>
+        </p>
+
+        <div style="display: flex; align-items: center; gap: 0.75rem; margin: 1.25rem 0;">
+            <hr style="flex: 1; margin: 0;">
+            <span style="font-size: 0.85rem; opacity: 0.75; text-transform: uppercase;">or</span>
+            <hr style="flex: 1; margin: 0;">
+        </div>
+
+        <a href="{% url 'google_login' %}"
+           style="display: inline-flex; align-items: center; justify-content: center; gap: 0.65rem; padding: 0.65rem 1.25rem; background-color: #ffffff !important; color: #001524 !important; border: 1.5px solid #cbd5e1; border-radius: var(--radius, 8px); font-weight: 600; text-decoration: none; box-shadow: 0 1px 2px rgba(0, 21, 36, 0.08);">
+            Sign Up with Google
+        </a>
+
+    </div>
+</section>
+{% endblock %}
