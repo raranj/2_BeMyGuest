@@ -141,10 +141,7 @@
 {{ form.recipe_defaults|json_script:"gathering-recipe-defaults" }}
 
 
-<script
-        src="{% static 'posts/location-picker.js' %}"
-        defer>
-</script>
+<script src="{% static 'posts/location-picker.js' %}?v=2" defer></script>
 
 <script
         src="{% static 'users/allergies.js' %}"
