@@ -248,29 +248,6 @@ These results describe performance on the small evaluation dataset and are not g
 
 Additional results and charts are available in [docs/evaluation/summary.md](docs/evaluation/summary.md).
 
-## Application Pages and Endpoints
-
-| URL | Description |
-|---|---|
-| `/` | Homepage |
-| `/accounts/login/` | Login |
-| `/accounts/signup/` | Account registration |
-| `/accounts/logout/` | Logout |
-| `/user/` | Personal profile |
-| `/user/allergies/` | Allergy autocomplete JSON endpoint |
-| `/recipes/` | Community recipe collection |
-| `/recipes/mine/` | Personal recipe collection |
-| `/recipes/create/` | Create a recipe |
-| `/recipes/suggestions/` | AI recipe suggestion JSON endpoint |
-| `/recipes/<id>/` | Recipe details |
-| `/posts/` | Community gatherings and search |
-| `/posts/create/` | Create a gathering |
-| `/posts/mine/` | Personally hosted gatherings |
-| `/posts/<id>/` | Gathering details |
-| `/invitations/` | Invitations Dashboard |
-| `/admin/` | Django administration |
-| `/admin/dashboard/` | AI evaluation dashboard |
-
 ## Project Structure
 
     2_BeMyGuest/
