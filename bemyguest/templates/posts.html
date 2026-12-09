@@ -32,8 +32,14 @@
 
 
 {% if not mine %}
-<form method="get" action="{% url 'posts' %}"
-      class="post-search">
+<form method="post" action="{% url 'posts' %}"
+      class="post-search" id="gathering-search-form">
+
+    {% csrf_token %}
+
+    <input type="hidden" name="action" value="search">
+    <input type="hidden" name="latitude" id="search-latitude">
+    <input type="hidden" name="longitude" id="search-longitude">
     <div>
         {{ search_form.q.as_field_group }}
     </div>
@@ -41,11 +47,47 @@
     <input type="hidden" name="filters" value="advanced">
     <fieldset>
         <legend>Advanced filters</legend>
+
         {% for field in search_form %}
         {% if field.name != 'q' %}
         <div>{{ field.as_field_group }}</div>
         {% endif %}
         {% endfor %}
+
+        <div class="distance-filter">
+
+            <label for="nearby-radius">
+                Distance from me:
+            </label>
+
+            <select name="radius" id="nearby-radius">
+
+                <option value="0" {% if not nearby_active %}selected{% endif %}>
+                    Any distance
+                </option>
+
+                <option value="5" {% if nearby_active and nearby_radius== 5 %}selected{% endif %}>
+                    Within 5 miles
+                </option>
+
+                <option value="10" {% if nearby_active and nearby_radius== 10 %}selected{% endif %}>
+                    Within 10 miles
+                </option>
+
+                <option value="25" {% if nearby_active and nearby_radius== 25 %}selected{% endif %}>
+                    Within 25 miles
+                </option>
+
+            </select>
+
+            <small>
+                Uses your current location to find nearby meals.
+            </small>
+
+            <p id="nearby-location-status" role="status" aria-live="polite"></p>
+
+        </div>
+
     </fieldset>
     {% endif %}
     <div class="gathering-actions">
@@ -241,11 +283,11 @@
 
 {% if advanced_filters %}
 <script
-    src="{% static 'users/allergies.js' %}"
-    defer
-    {% if request.user.is_authenticated %}
+        src="{% static 'users/allergies.js' %}"
+        defer
+        {% if request.user.is_authenticated %}
         data-suggestions-url="{% url 'users:allergy_suggestions' %}"
-    {% endif %}
+        {% endif %}
 ></script>
 {% endif %}
 <script

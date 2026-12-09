@@ -249,6 +249,65 @@ def gathering_list(request):
     if request.method == "POST":
 
         action = request.POST.get("action")
+        if action == "search":
+
+            search_data = request.POST.copy()
+
+            if search_data.get("filters") == "default":
+                radius = "0"
+            else:
+                radius = search_data.get("radius", "0")
+
+            if radius == "0":
+
+                request.session.pop("nearby_location", None)
+                request.session.pop("nearby_radius", None)
+
+            else:
+
+                try:
+                    latitude = float(request.POST.get("latitude"))
+                    longitude = float(request.POST.get("longitude"))
+
+                    if (
+                            not math.isfinite(latitude)
+                            or not math.isfinite(longitude)
+                            or not -90 <= latitude <= 90
+                            or not -180 <= longitude <= 180
+                    ):
+                        raise ValueError
+
+                    request.session["nearby_location"] = {
+                        "latitude": latitude,
+                        "longitude": longitude
+                    }
+
+                    request.session["nearby_radius"] = clean_radius(radius)
+
+                except (TypeError, ValueError):
+
+                    request.session.pop("nearby_location", None)
+                    request.session.pop("nearby_radius", None)
+
+                    messages.error(
+                        request,
+                        "Unable to determine your location."
+                    )
+
+            for field in [
+                "csrfmiddlewaretoken",
+                "action",
+                "latitude",
+                "longitude",
+                "radius"
+            ]:
+                search_data.pop(field, None)
+
+            from django.urls import reverse
+
+            return redirect(
+                reverse("posts") + "?" + search_data.urlencode()
+            )
 
         if action == "set_location":
 
@@ -520,6 +579,7 @@ def gathering_list(request):
     }
 
     return render(request, "posts.html", context)
+
 
 def gathering_detail(request, gathering_id):
     gathering = get_object_or_404(

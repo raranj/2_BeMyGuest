@@ -825,3 +825,92 @@ h1, h2, h3, h4, h5 {
         height: 260px;
     }
 }
+
+
+/* Simple Gathering Location Picker */
+
+.gathering-location-picker {
+    background: var(--papaya-whip-light);
+    border: 1.5px solid var(--border-light);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin: 1.5rem 0;
+}
+
+.gathering-location-picker h3 {
+    font-size: 1.3rem;
+    color: var(--stormy-teal-dark);
+    margin: 0 0 0.75rem;
+}
+
+.gathering-location-picker p {
+    margin-bottom: 1rem;
+}
+
+.gathering-location-picker small {
+    display: block;
+    color: #666;
+    font-size: 0.85rem;
+    line-height: 1.5;
+}
+
+#location-picker-status {
+    margin: 0.75rem 0;
+    font-size: 0.95rem;
+}
+
+.location-success {
+    color: #217346 !important;
+    font-weight: 700;
+    background: #e8f3eb;
+    padding: 0.75rem 1rem;
+    border-radius: 8px;
+}
+
+.location-error {
+    color: var(--brandy) !important;
+    background: #fbe9e5;
+    padding: 0.75rem 1rem;
+    border-radius: 8px;
+}
+
+.location-loading {
+    color: var(--stormy-teal) !important;
+}
+
+#use-current-gathering-location:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.distance-filter label {
+    display: block;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+}
+
+.distance-filter select {
+    width: 100%;
+    border: 1.5px solid var(--border-light);
+    border-radius: 8px;
+    padding: 0.65rem;
+    background: white;
+    color: var(--ink-black);
+}
+
+.distance-filter small {
+    display: block;
+    color: #666;
+    font-size: 0.85rem;
+    margin-top: 0.4rem;
+}
+
+#nearby-location-status {
+    color: var(--stormy-teal-dark);
+    font-size: 0.85rem;
+    margin-top: 0.5rem;
+}
+
+#nearby-location-status:empty {
+    display: none;
+}

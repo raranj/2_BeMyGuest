@@ -1,97 +1,70 @@
 document.addEventListener("DOMContentLoaded", function () {
 
-    const form = document.getElementById(
-        "nearby-location-form"
-    );
+    const form = document.getElementById("gathering-search-form");
 
     if (!form) return;
 
-    const actionInput = document.getElementById(
-        "nearby-action"
-    );
+    const radius = document.getElementById("nearby-radius");
+    const latitude = document.getElementById("search-latitude");
+    const longitude = document.getElementById("search-longitude");
+    const status = document.getElementById("nearby-location-status");
 
-    const latitudeInput = document.getElementById(
-        "nearby-latitude"
-    );
+    let locationReady = false;
 
-    const longitudeInput = document.getElementById(
-        "nearby-longitude"
-    );
+    form.addEventListener("submit", function (event) {
 
-    const locationButton = document.getElementById(
-        "use-nearby-location"
-    );
+        const submitter = event.submitter;
 
-    const clearButton = document.getElementById(
-        "clear-nearby-location"
-    );
-
-    const status = document.getElementById(
-        "nearby-location-status"
-    );
-
-    // Get current browser location
-    locationButton.addEventListener("click", function () {
-
-        if (!navigator.geolocation) {
-
-            status.textContent =
-                "Your browser does not support location services.";
-
+        // Allow ordinary search and saved preferences
+        if (
+            !radius ||
+            radius.value === "0" ||
+            (submitter && submitter.value === "default") ||
+            locationReady
+        ) {
             return;
         }
 
-        status.textContent = "Finding your location...";
+        event.preventDefault();
 
-        locationButton.disabled = true;
+        if (!navigator.geolocation) {
+            status.textContent =
+                "Your browser does not support location services.";
+            return;
+        }
+
+        status.textContent = "Getting your current location...";
 
         navigator.geolocation.getCurrentPosition(
             function (position) {
 
-                latitudeInput.value =
-                    position.coords.latitude;
+                latitude.value = position.coords.latitude;
+                longitude.value = position.coords.longitude;
 
-                longitudeInput.value =
-                    position.coords.longitude;
+                locationReady = true;
 
-                actionInput.value = "set_location";
+                status.textContent = "Location found. Searching...";
 
-                status.textContent =
-                    "Location found! Finding nearby gatherings...";
-
-                form.submit();
+                form.requestSubmit(submitter || undefined);
 
             },
 
             function () {
 
                 status.textContent =
-                    "Unable to access your location. Please enable location permissions.";
-
-                locationButton.disabled = false;
+                    "Unable to access your location. Allow location access or select Any distance.";
 
             },
 
             {
                 enableHighAccuracy: false,
-                timeout: 10000,
+                timeout: 15000,
                 maximumAge: 300000
             }
         );
 
     });
 
-    // Clear saved location
-    if (clearButton) {
-
-        clearButton.addEventListener("click", function () {
-
-            actionInput.value = "clear_location";
-
-            form.submit();
-
-        });
-
-    }
-
 });
+
+<script src="{% static 'posts/nearby-filter.js' %}?v=3" defer></script>

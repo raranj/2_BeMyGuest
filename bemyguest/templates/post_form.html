@@ -67,53 +67,54 @@
                 {% endfor %}
             </div>
 
-            <!-- Geographic Location Picker -->
+
+            <!-- Geographic Location -->
             <div class="gathering-location-picker">
 
-                <h3>Choose Your Gathering Location</h3>
+                <h3>Help Nearby Guests Find You</h3>
 
-                <p class="muted">
-                    Click anywhere on the map to drop a pin.
-                    You can also use your current location.
+                <p>
+                    Attach your gathering's location so people nearby
+                    can discover your post.
                 </p>
 
-                <div
-                        id="gathering-location-map"
-                        data-lat="{{ form.latitude.value|default_if_none:'' }}"
-                        data-lng="{{ form.longitude.value|default_if_none:'' }}">
-                </div>
+                <button
+                        type="button"
+                        class="button"
+                        id="use-current-gathering-location">
+                    📍 Use My Current Location
+                </button>
 
-                <div class="gathering-location-controls">
+                <p
+                        id="location-picker-status"
+                        role="status"
+                        aria-live="polite">
+                    No geographic location attached yet.
+                </p>
 
-                    <button
-                            type="button"
-                            class="button button-outline"
-                            id="use-current-gathering-location">
-                        <span aria-hidden="true">📍</span>
-                        Use My Current Location
-                    </button>
-
-                    <p
-                            id="location-picker-status"
-                            role="status"
-                            aria-live="polite">
-                        No map location selected yet.
-                    </p>
-
-                </div>
+                <small>
+                    Only use your current location if this is where
+                    the gathering will take place.
+                    Otherwise, you can leave this blank.
+                </small>
 
                 {{ form.latitude }}
                 {{ form.longitude }}
 
                 {% if form.latitude.errors %}
-                <div class="form-errors">{{ form.latitude.errors }}</div>
+                <div class="form-errors">
+                    {{ form.latitude.errors }}
+                </div>
                 {% endif %}
 
                 {% if form.longitude.errors %}
-                <div class="form-errors">{{ form.longitude.errors }}</div>
+                <div class="form-errors">
+                    {{ form.longitude.errors }}
+                </div>
                 {% endif %}
 
             </div>
+
 
             <div class="gathering-actions">
 
@@ -139,14 +140,6 @@
 
 {{ form.recipe_defaults|json_script:"gathering-recipe-defaults" }}
 
-<link
-        rel="stylesheet"
-        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-
-<script
-        src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
-        defer>
-</script>
 
 <script
         src="{% static 'posts/location-picker.js' %}"
