@@ -559,56 +559,169 @@ h1, h2, h3, h4, h5 {
   }
 }
 
+
 /* ===== Nearby Gatherings ===== */
 
 .nearby-panel {
-    background: var(--papaya-whip-light);
+    background: linear-gradient(
+        135deg,
+        var(--papaya-whip-light),
+        #fffaf1
+    );
     border: 2px solid var(--stormy-teal);
-    border-radius: var(--radius);
-    padding: 1.5rem;
-    margin: 1.5rem 0;
-    box-shadow: 0 4px 12px rgba(0, 21, 36, 0.05);
+    border-radius: 18px;
+    padding: 1.75rem;
+    margin: 1.5rem 0 2rem;
+    box-shadow: 0 5px 16px rgba(0, 21, 36, 0.07);
 }
 
-.nearby-panel h3 {
-    margin-bottom: 0.4rem;
+.nearby-panel__header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
 }
 
-.nearby-controls {
+.nearby-panel__icon {
+    width: 55px;
+    height: 55px;
+    min-width: 55px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: var(--stormy-teal);
+    color: white;
+    border-radius: 15px;
+    font-size: 1.6rem;
+}
+
+.nearby-panel__intro {
+    flex: 1;
+}
+
+.nearby-panel__eyebrow {
+    display: block;
+    color: var(--brandy);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    margin-bottom: 0.3rem;
+}
+
+.nearby-panel__intro h3 {
+    color: var(--stormy-teal-dark);
+    font-size: 1.45rem;
+    margin: 0 0 0.4rem;
+}
+
+.nearby-panel__intro p {
+    margin: 0;
+    line-height: 1.5;
+    color: var(--ink-black);
+}
+
+.nearby-active-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background: #e5f3e9;
+    color: #21643b;
+    padding: 0.4rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.nearby-active-dot {
+    width: 8px;
+    height: 8px;
+    background: #299653;
+    border-radius: 50%;
+}
+
+.nearby-panel__body {
     display: flex;
     align-items: flex-end;
     flex-wrap: wrap;
-    gap: 0.75rem;
-    margin-top: 1rem;
+    gap: 1.25rem;
+    padding: 1.25rem;
+    background: rgba(255, 255, 255, 0.65);
+    border: 1px solid var(--border-light);
+    border-radius: 12px;
 }
 
-.nearby-controls > div {
-    min-width: 180px;
+.nearby-radius-field {
+    flex: 1;
+    min-width: 220px;
 }
 
-.nearby-controls label {
+.nearby-radius-field label {
     display: block;
     font-weight: 700;
-    margin-bottom: 0.4rem;
-}
-
-.nearby-controls select {
-    width: 100%;
-    padding: 0.7rem;
-    border: 1px solid var(--border-light);
-    border-radius: 8px;
-    background: white;
-}
-
-.nearby-status {
     color: var(--stormy-teal-dark);
-    margin-top: 1rem;
+    margin-bottom: 0.5rem;
+}
+
+.nearby-radius-field select {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0.8rem;
+    border: 1.5px solid var(--stormy-teal);
+    border-radius: 9px;
+    background: white;
+    color: var(--ink-black);
     font-size: 0.95rem;
 }
 
-#nearby-location-status {
-    margin-top: 0.75rem;
+.nearby-radius-field small {
+    display: block;
+    margin-top: 0.4rem;
+    color: #666;
+}
+
+.nearby-panel__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+.nearby-panel__actions .button {
+    margin: 0;
+}
+
+.nearby-find-button {
+    background: var(--stormy-teal);
+    border-color: var(--stormy-teal);
+    color: white;
+}
+
+.nearby-find-button:hover {
+    background: var(--stormy-teal-dark);
+    color: white;
+}
+
+.nearby-privacy {
+    color: #626262;
+    font-size: 0.85rem;
+    margin: 1rem 0 0;
+}
+
+.nearby-active-message {
+    margin-top: 1rem;
+    padding: 0.8rem 1rem;
+    background: #eaf4eb;
+    color: #28613b;
+    border-radius: 9px;
     font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.nearby-feedback {
+    margin: 0.75rem 0 0;
+    font-size: 0.9rem;
+    color: var(--brandy);
 }
 
 .distance-label {
@@ -617,10 +730,46 @@ h1, h2, h3, h4, h5 {
     color: var(--stormy-teal-dark);
     border: 1px solid var(--border-light);
     border-radius: 20px;
-    padding: 0.35rem 0.75rem;
+    padding: 0.35rem 0.8rem;
     font-weight: 700;
-    font-size: 0.9rem;
+    font-size: 0.85rem;
 }
+
+@media (max-width: 700px) {
+
+    .nearby-panel {
+        padding: 1.1rem;
+    }
+
+    .nearby-panel__header {
+        flex-wrap: wrap;
+    }
+
+    .nearby-active-badge {
+        margin-left: 4.4rem;
+    }
+
+    .nearby-panel__body {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .nearby-radius-field {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .nearby-panel__actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .nearby-panel__actions .button {
+        width: 100%;
+        text-align: center;
+    }
+}
+
 
 /* ===== Gathering Location Picker ===== */
 

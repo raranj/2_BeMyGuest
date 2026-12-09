@@ -30,114 +30,7 @@
 
 </div>
 
-{% if not mine %}
 
-<div class="nearby-panel">
-
-    <div>
-        <h3>Find Gatherings Near You</h3>
-
-        <p class="muted">
-            Discover meal gatherings happening around you.
-        </p>
-    </div>
-
-    <form
-            method="post"
-            action="{% url 'posts' %}"
-            id="nearby-location-form">
-
-        {% csrf_token %}
-
-        <input
-                type="hidden"
-                name="action"
-                id="nearby-action"
-                value="update_radius">
-
-        <input
-                type="hidden"
-                name="latitude"
-                id="nearby-latitude">
-
-        <input
-                type="hidden"
-                name="longitude"
-                id="nearby-longitude">
-
-        <div class="nearby-controls">
-
-            <div>
-                <label for="nearby-radius">
-                    Search Radius
-                </label>
-
-                <select name="radius" id="nearby-radius">
-
-                    <option value="5"
-                            {% if nearby_radius == 5 %}selected{% endif %}>
-                        Within 5 miles
-                    </option>
-
-                    <option value="10"
-                            {% if nearby_radius == 10 %}selected{% endif %}>
-                        Within 10 miles
-                    </option>
-
-                    <option value="25"
-                            {% if nearby_radius == 25 %}selected{% endif %}>
-                        Within 25 miles
-                    </option>
-
-                </select>
-            </div>
-
-            <button
-                    type="button"
-                    class="button"
-                    id="use-nearby-location">
-                <span aria-hidden="true">📍</span>
-                Use My Location
-            </button>
-
-            {% if nearby_active %}
-
-            <button
-                    type="submit"
-                    class="button button-outline">
-                Update Radius
-            </button>
-
-            <button
-                    type="button"
-                    class="button button-outline"
-                    id="clear-nearby-location">
-                Clear Location
-            </button>
-
-            {% endif %}
-
-        </div>
-
-        {% if nearby_active %}
-        <p class="nearby-status">
-            Showing gatherings within
-            <strong>{{ nearby_radius }} miles</strong>
-            of your location.
-        </p>
-        {% endif %}
-
-        <p
-                id="nearby-location-status"
-                role="status"
-                aria-live="polite">
-        </p>
-
-    </form>
-
-</div>
-
-{% endif %}
 {% if not mine %}
 <form method="get" action="{% url 'posts' %}"
       class="post-search">
@@ -347,9 +240,13 @@
 
 
 {% if advanced_filters %}
-<script src="{% static 'users/allergies.js' %}" defer
-        {% if request.user.is_authenticated %}data-suggestions-url="{% url 'users:allergy_suggestions' %}" {% endif
-        %}></script>
+<script
+    src="{% static 'users/allergies.js' %}"
+    defer
+    {% if request.user.is_authenticated %}
+        data-suggestions-url="{% url 'users:allergy_suggestions' %}"
+    {% endif %}
+></script>
 {% endif %}
 <script
         src="{% static 'posts/nearby-filter.js' %}"
