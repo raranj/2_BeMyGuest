@@ -1,95 +1,166 @@
-
 {% extends "base.html" %}
 {% load static %}
 
 {% block title %}
-  {% if editing %}Edit Gathering{% else %}Create Gathering{% endif %}
-  - Be My Guest
+{% if editing %}Edit Gathering{% else %}Create Gathering{% endif %}
+- Be My Guest
 {% endblock %}
 
 {% block content %}
 
 <a href="{% url 'posts' %}" class="back-link">
-  &larr; Back to Community Posts
+    &larr; Back to Community Posts
 </a>
 
 <h2 style="margin-top: 1.5rem;">
-  {% if editing %}
+    {% if editing %}
     Edit Your Gathering
-  {% else %}
+    {% else %}
     Host a Meal Gathering
-  {% endif %}
+    {% endif %}
 </h2>
 
 <p>Bring people together over food!</p>
 
 <div class="card gathering-form-card">
 
-  <div class="card__header">
-    <h3 style="margin: 0;">Gathering Information</h3>
-  </div>
+    <div class="card__header">
+        <h3 style="margin: 0;">Gathering Information</h3>
+    </div>
 
-  <div class="card__body">
+    <div class="card__body">
 
-    <form method="post" enctype="multipart/form-data" id="gathering-form">
-      {% csrf_token %}
+        <form method="post" enctype="multipart/form-data" id="gathering-form">
+            {% csrf_token %}
 
-      {{ form.non_field_errors }}
+            {{ form.non_field_errors }}
 
-      <div class="gathering-form-fields">
+            <div class="gathering-form-fields">
 
-        {% for field in form %}
+                {% for field in form %}
 
-          <div class="gathering-field">
+                {% if field.name != "latitude" and field.name != "longitude" %}
 
-            <label for="{{ field.id_for_label }}">
-              {{ field.label }}
-            </label>
+                <div class="gathering-field">
 
-            {{ field }}
-            {% if field.name == "use_recipe_image" %}
-              <img id="recipe-photo-preview" alt="Related recipe photo" width="160" hidden>
-            {% endif %}
+                    <label for="{{ field.id_for_label }}">
+                        {{ field.label }}
+                    </label>
 
-            {% if field.help_text %}
-              <small>{{ field.help_text }}</small>
-            {% endif %}
+                    {{ field }}
+                    {% if field.name == "use_recipe_image" %}
+                    <img id="recipe-photo-preview" alt="Related recipe photo" width="160" hidden>
+                    {% endif %}
 
-            {% if field.errors %}
-              <div class="form-errors">
-                {{ field.errors }}
-              </div>
-            {% endif %}
+                    {% if field.help_text %}
+                    <small>{{ field.help_text }}</small>
+                    {% endif %}
 
-          </div>
+                    {% if field.errors %}
+                    <div class="form-errors">
+                        {{ field.errors }}
+                    </div>
+                    {% endif %}
 
-        {% endfor %}
+                </div>
+                {% endif %}
+                {% endfor %}
+            </div>
 
-      </div>
+            <!-- Geographic Location Picker -->
+            <div class="gathering-location-picker">
 
-      <div class="gathering-actions">
+                <h3>Choose Your Gathering Location</h3>
 
-        <button type="submit" class="button">
-          {% if editing %}
-            Save Changes
-          {% else %}
-            Create Gathering
-          {% endif %}
-        </button>
+                <p class="muted">
+                    Click anywhere on the map to drop a pin.
+                    You can also use your current location.
+                </p>
 
-        <a href="{% url 'posts' %}"
-           class="button button-outline">
-          Cancel
-        </a>
+                <div
+                        id="gathering-location-map"
+                        data-lat="{{ form.latitude.value|default_if_none:'' }}"
+                        data-lng="{{ form.longitude.value|default_if_none:'' }}">
+                </div>
 
-      </div>
+                <div class="gathering-location-controls">
 
-    </form>
+                    <button
+                            type="button"
+                            class="button button-outline"
+                            id="use-current-gathering-location">
+                        <span aria-hidden="true">📍</span>
+                        Use My Current Location
+                    </button>
 
-  </div>
+                    <p
+                            id="location-picker-status"
+                            role="status"
+                            aria-live="polite">
+                        No map location selected yet.
+                    </p>
+
+                </div>
+
+                {{ form.latitude }}
+                {{ form.longitude }}
+
+                {% if form.latitude.errors %}
+                <div class="form-errors">{{ form.latitude.errors }}</div>
+                {% endif %}
+
+                {% if form.longitude.errors %}
+                <div class="form-errors">{{ form.longitude.errors }}</div>
+                {% endif %}
+
+            </div>
+
+            <div class="gathering-actions">
+
+                <button type="submit" class="button">
+                    {% if editing %}
+                    Save Changes
+                    {% else %}
+                    Create Gathering
+                    {% endif %}
+                </button>
+
+                <a href="{% url 'posts' %}"
+                   class="button button-outline">
+                    Cancel
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
 </div>
 
 {{ form.recipe_defaults|json_script:"gathering-recipe-defaults" }}
-<script src="{% static 'users/allergies.js' %}" defer data-suggestions-url="{% url 'users:allergy_suggestions' %}"></script>
-<script src="{% static 'posts/recipe-autofill.js' %}" type="module"></script>
+
+<link
+        rel="stylesheet"
+        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+<script
+        src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        defer>
+</script>
+
+<script
+        src="{% static 'posts/location-picker.js' %}"
+        defer>
+</script>
+
+<script
+        src="{% static 'users/allergies.js' %}"
+        defer
+        data-suggestions-url="{% url 'users:allergy_suggestions' %}">
+</script>
+
+<script
+        src="{% static 'posts/recipe-autofill.js' %}"
+        type="module">
+</script>
 {% endblock %}

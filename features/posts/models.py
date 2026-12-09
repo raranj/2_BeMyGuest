@@ -1,10 +1,9 @@
 from django.db import models
-from django.core.validators import MinValueValidator
+from django.core.validators import MinValueValidator, MaxValueValidator
 from django.conf import settings
 
 
 class MealGathering(models.Model):
-
     STATUS_CHOICES = [
         ("open", "Open"),
         ("full", "Full"),
@@ -29,6 +28,27 @@ class MealGathering(models.Model):
     date_time = models.DateTimeField()
 
     location = models.CharField(max_length=200)
+    latitude = models.DecimalField(
+        max_digits=9,
+        decimal_places=6,
+        null=True,
+        blank=True,
+        validators=[
+            MinValueValidator(-90),
+            MaxValueValidator(90)
+        ]
+    )
+
+    longitude = models.DecimalField(
+        max_digits=9,
+        decimal_places=6,
+        null=True,
+        blank=True,
+        validators=[
+            MinValueValidator(-180),
+            MaxValueValidator(180)
+        ]
+    )
     dietary_tags = models.JSONField(default=dict, blank=True)
     declared_absent_allergens = models.ManyToManyField(
         "users.Allergy", blank=True, related_name="gatherings_declared_absent"

@@ -14,7 +14,7 @@ from features.users.models import Allergy, DietaryPreference, User
 from features.recipes.models import Recipe
 from .models import MealGathering
 from .search import EmbeddingUnavailable, rank_gatherings, refresh_embedding
-
+import math
 
 MEAL_DIETARY_CHOICES = [
     (value, label.split(" (", 1)[0])
@@ -25,6 +25,42 @@ DIETARY_CHOICES = [(value, label) for value, label in MEAL_DIETARY_CHOICES if va
 
 class RecipePhotoUnavailable(Exception):
     pass
+
+
+def haversine_miles(lat1, lon1, lat2, lon2):
+    """
+    Calculate the distance between two geographic coordinates in miles.
+    """
+
+    earth_radius = 3958.8
+
+    lat1 = math.radians(float(lat1))
+    lon1 = math.radians(float(lon1))
+    lat2 = math.radians(float(lat2))
+    lon2 = math.radians(float(lon2))
+
+    delta_lat = lat2 - lat1
+    delta_lon = lon2 - lon1
+
+    a = (
+            math.sin(delta_lat / 2) ** 2
+            + math.cos(lat1)
+            * math.cos(lat2)
+            * math.sin(delta_lon / 2) ** 2
+    )
+
+    a = min(1.0, max(0.0, a))
+
+    return 2 * earth_radius * math.asin(math.sqrt(a))
+
+
+def clean_radius(value):
+    try:
+        radius = int(value)
+    except (TypeError, ValueError):
+        return 10
+
+    return radius if radius in {5, 10, 25} else 10
 
 
 class GatheringSearchForm(forms.Form):
@@ -81,6 +117,8 @@ class MealGatheringForm(forms.ModelForm):
             "cuisine_type",
             "date_time",
             "location",
+            "latitude",
+            "longitude",
             "max_guests",
             "recipe",
             "meal_name",
@@ -93,7 +131,9 @@ class MealGatheringForm(forms.ModelForm):
 
         widgets = {
             "description": forms.Textarea(attrs={"rows": 3}),
-            "meal_description": forms.Textarea(attrs={"rows": 3})
+            "meal_description": forms.Textarea(attrs={"rows": 3}),
+            "latitude": forms.HiddenInput(),
+            "longitude": forms.HiddenInput(),
         }
 
         labels = {
@@ -104,7 +144,11 @@ class MealGatheringForm(forms.ModelForm):
 
     def __init__(self, *args, user=None, **kwargs):
         super().__init__(*args, **kwargs)
-
+        self.fields["location"].help_text = (
+            "Enter a public venue or approximate area. "
+            "Avoid entering an exact home address. "
+            "Use the map below to select a location pin."
+        )
         if not self.is_bound:
             self.initial["dietary_tags"] = [
                 tag for tag, declared in self.instance.dietary_tags.items() if declared
@@ -113,6 +157,24 @@ class MealGatheringForm(forms.ModelForm):
         self.fields["recipe"].queryset = (
             Recipe.objects.filter(creator=user) if user is not None else Recipe.objects.none()
         )
+
+    def clean(self):
+        cleaned_data = super().clean()
+
+        latitude = cleaned_data.get("latitude")
+        longitude = cleaned_data.get("longitude")
+
+        if (latitude is None) != (longitude is None):
+            self.add_error(
+                "latitude",
+                "Please select a complete location on the map."
+            )
+            self.add_error(
+                "longitude",
+                "Please select a complete location on the map."
+            )
+
+        return cleaned_data
 
     def clean_dietary_tags(self):
         return dict.fromkeys(self.cleaned_data["dietary_tags"], True)
@@ -146,7 +208,8 @@ class MealGatheringForm(forms.ModelForm):
                         name = PurePosixPath(recipe.image.name).name
                         gathering.meal_image.save(name, source, save=False)
                 except FileNotFoundError as exc:
-                    self.add_error("use_recipe_image", "The recipe photo is unavailable. Uncheck this option or upload another photo.")
+                    self.add_error("use_recipe_image",
+                                   "The recipe photo is unavailable. Uncheck this option or upload another photo.")
                     raise RecipePhotoUnavailable from exc
         if commit:
             gathering.save()
@@ -182,73 +245,264 @@ def save_gathering(form):
 
 
 def gathering_list(request):
+    # Handle location-related actions
+    if request.method == "POST":
+
+        action = request.POST.get("action")
+
+        if action == "set_location":
+
+            try:
+                latitude = float(request.POST.get("latitude"))
+                longitude = float(request.POST.get("longitude"))
+
+                if (
+                        not math.isfinite(latitude)
+                        or not math.isfinite(longitude)
+                        or not -90 <= latitude <= 90
+                        or not -180 <= longitude <= 180
+                ):
+                    raise ValueError
+
+                request.session["nearby_location"] = {
+                    "latitude": latitude,
+                    "longitude": longitude
+                }
+
+                request.session["nearby_radius"] = clean_radius(
+                    request.POST.get("radius")
+                )
+
+                messages.success(
+                    request,
+                    "Nearby gathering search enabled!"
+                )
+
+            except (TypeError, ValueError):
+                messages.error(
+                    request,
+                    "Unable to retrieve your location. Please try again."
+                )
+
+        elif action == "update_radius":
+
+            if request.session.get("nearby_location"):
+                request.session["nearby_radius"] = clean_radius(
+                    request.POST.get("radius")
+                )
+
+        elif action == "clear_location":
+
+            request.session.pop("nearby_location", None)
+            request.session.pop("nearby_radius", None)
+
+            messages.success(
+                request,
+                "Nearby location filter cleared."
+            )
+
+        return redirect("posts")
+
+    # Retrieve saved browser location from session
+    nearby_location = request.session.get("nearby_location")
+
+    nearby_active = False
+    nearby_latitude = None
+    nearby_longitude = None
+
+    nearby_radius = clean_radius(
+        request.session.get("nearby_radius", 10)
+    )
+
+    if nearby_location:
+
+        try:
+            nearby_latitude = float(
+                nearby_location["latitude"]
+            )
+
+            nearby_longitude = float(
+                nearby_location["longitude"]
+            )
+
+            nearby_active = (
+                    math.isfinite(nearby_latitude)
+                    and math.isfinite(nearby_longitude)
+                    and -90 <= nearby_latitude <= 90
+                    and -180 <= nearby_longitude <= 180
+            )
+
+        except (KeyError, TypeError, ValueError):
+            nearby_active = False
+
+        if not nearby_active:
+            request.session.pop("nearby_location", None)
+            request.session.pop("nearby_radius", None)
+
+    # Get upcoming open gatherings
     gatherings = MealGathering.objects.filter(
         status="open",
         date_time__gt=timezone.now()
     )
 
     gatherings = gatherings.order_by("date_time", "pk")
+
+    # Existing search and dietary filters
     filter_mode = request.GET.get("filters")
     advanced_filters = filter_mode in {"open", "advanced"}
-    profile = getattr(request.user, "meal_profile", None) if request.user.is_authenticated else None
+
+    profile = (
+        getattr(request.user, "meal_profile", None)
+        if request.user.is_authenticated
+        else None
+    )
+
     search_data = request.GET.copy()
+
     if filter_mode != "advanced":
+
         dietary = []
         allergens = []
+
         if profile:
-            if profile.dietary_preferences not in {DietaryPreference.OMNIVORE, DietaryPreference.OTHERS}:
+
+            if profile.dietary_preferences not in {
+                DietaryPreference.OMNIVORE,
+                DietaryPreference.OTHERS
+            }:
                 dietary = [profile.dietary_preferences]
-            allergens = list(profile.allergies.values_list("name", flat=True))
+
+            allergens = list(
+                profile.allergies.values_list("name", flat=True)
+            )
+
         search_data["location"] = ""
         search_data.setlist("dietary", dietary)
         search_data["allergens_text"] = ", ".join(allergens)
+
     search_form = GatheringSearchForm(search_data)
+
     search_active = False
     using_saved_filters = False
     allergen_filters_active = False
     keyword_fallback = False
+
     if search_form.is_valid():
+
         filters = search_form.cleaned_data
+
         search = filters["q"]
         location = filters["location"]
         dietary = filters["dietary"]
         allergens = filters["allergens_text"]
+
         normalized_allergens = ", ".join(allergens)
+
         if search_data.get("allergens_text", "") != normalized_allergens:
             search_data = search_data.copy()
             search_data["allergens_text"] = normalized_allergens
+
             search_form = GatheringSearchForm(search_data)
+
         if not search and filter_mode != "advanced":
             dietary = []
             allergens = []
-        using_saved_filters = not advanced_filters and bool(dietary or allergens)
-        search_active = bool(search or location or dietary or allergens)
+
+        using_saved_filters = (
+                not advanced_filters
+                and bool(dietary or allergens)
+        )
+
+        search_active = bool(
+            search or location or dietary or allergens
+        )
+
+        # Existing text-based location search
         if location:
-            gatherings = gatherings.filter(location__icontains=location)
+            gatherings = gatherings.filter(
+                location__icontains=location
+            )
+
+        # Existing dietary filters
         for tag in dietary:
-            gatherings = gatherings.filter(**{f"dietary_tags__{tag}": True})
+            gatherings = gatherings.filter(
+                **{f"dietary_tags__{tag}": True}
+            )
+
+        # Existing allergen filters
         if allergens:
-            gatherings = gatherings.exclude(may_contain_allergens__name__in=allergens)
+            gatherings = gatherings.exclude(
+                may_contain_allergens__name__in=allergens
+            )
+
             allergen_filters_active = True
 
+        # Existing AI semantic search
         if search and gatherings.exists():
+
             try:
                 ranked = rank_gatherings(gatherings, search)
+
             except EmbeddingUnavailable:
                 ranked = []
+
             if ranked:
+
                 gatherings = ranked
+
             else:
+
                 keyword_fallback = True
+
                 gatherings = gatherings.filter(
                     Q(title__icontains=search)
                     | Q(cuisine_type__icontains=search)
                     | Q(meal_name__icontains=search)
                     | Q(location__icontains=search)
                 )
+
     else:
+
         search_active = True
         gatherings = gatherings.none()
+
+    # ==========================================
+    # NEW: NEARBY GATHERING FILTER
+    # ==========================================
+
+    if nearby_active:
+
+        nearby_gatherings = []
+
+        for gathering in gatherings:
+
+            # Skip older gatherings without coordinates
+            if (
+                    gathering.latitude is None
+                    or gathering.longitude is None
+            ):
+                continue
+
+            # Calculate distance from user to gathering
+            distance = haversine_miles(
+                nearby_latitude,
+                nearby_longitude,
+                gathering.latitude,
+                gathering.longitude
+            )
+
+            # Only include gatherings within selected radius
+            if distance <= nearby_radius:
+                gathering.distance_miles = round(distance, 1)
+
+                nearby_gatherings.append(gathering)
+
+        # Sort closest gatherings first
+        nearby_gatherings.sort(
+            key=lambda gathering: gathering.distance_miles
+        )
+
+        gatherings = nearby_gatherings
 
     context = {
         "gatherings": gatherings,
@@ -259,10 +513,13 @@ def gathering_list(request):
         "using_saved_filters": using_saved_filters,
         "allergen_filters_active": allergen_filters_active,
         "has_meal_profile": profile is not None,
+
+        "nearby_active": nearby_active,
+        "nearby_radius": nearby_radius,
+        "nearby_location": nearby_location,
     }
 
     return render(request, "posts.html", context)
-
 
 def gathering_detail(request, gathering_id):
     gathering = get_object_or_404(

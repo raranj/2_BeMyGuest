@@ -1,4 +1,3 @@
-
 {% extends "base.html" %}
 {% load static %}
 
@@ -8,206 +7,352 @@
 
 <div class="page-heading">
 
-  <div>
-    <h2>
-      {% if mine %}My Gatherings{% else %}Community Posts{% endif %}
-    </h2>
-    <p class="muted">
-      Discover new meals and meet new people!
-    </p>
-  </div>
+    <div>
+        <h2>
+            {% if mine %}My Gatherings{% else %}Community Posts{% endif %}
+        </h2>
+        <p class="muted">
+            Discover new meals and meet new people!
+        </p>
+    </div>
 
-  <div class="gathering-actions">
-    <a href="{% url 'my_gatherings' %}"
-       class="button button-outline">
-      My Gatherings
-    </a>
+    <div class="gathering-actions">
+        <a href="{% url 'my_gatherings' %}"
+           class="button button-outline">
+            My Gatherings
+        </a>
 
-    <a href="{% url 'gathering_create' %}"
-       class="button">
-      + Create New Post
-    </a>
-  </div>
+        <a href="{% url 'gathering_create' %}"
+           class="button">
+            + Create New Post
+        </a>
+    </div>
 
 </div>
 
 {% if not mine %}
-  <form method="get" action="{% url 'posts' %}"
-        class="post-search">
+
+<div class="nearby-panel">
+
     <div>
-      {{ search_form.q.as_field_group }}
+        <h3>Find Gatherings Near You</h3>
+
+        <p class="muted">
+            Discover meal gatherings happening around you.
+        </p>
+    </div>
+
+    <form
+            method="post"
+            action="{% url 'posts' %}"
+            id="nearby-location-form">
+
+        {% csrf_token %}
+
+        <input
+                type="hidden"
+                name="action"
+                id="nearby-action"
+                value="update_radius">
+
+        <input
+                type="hidden"
+                name="latitude"
+                id="nearby-latitude">
+
+        <input
+                type="hidden"
+                name="longitude"
+                id="nearby-longitude">
+
+        <div class="nearby-controls">
+
+            <div>
+                <label for="nearby-radius">
+                    Search Radius
+                </label>
+
+                <select name="radius" id="nearby-radius">
+
+                    <option value="5"
+                            {% if nearby_radius== 5 %}selected{% endif %}>
+                        Within 5 miles
+                    </option>
+
+                    <option value="10"
+                            {% if nearby_radius== 10 %}selected{% endif %}>
+                        Within 10 miles
+                    </option>
+
+                    <option value="25"
+                            {% if nearby_radius== 25 %}selected{% endif %}>
+                        Within 25 miles
+                    </option>
+
+                </select>
+            </div>
+
+            <button
+                    type="button"
+                    class="button"
+                    id="use-nearby-location">
+                <span aria-hidden="true">📍</span>
+                Use My Location
+            </button>
+
+            {% if nearby_active %}
+
+            <button
+                    type="submit"
+                    class="button button-outline">
+                Update Radius
+            </button>
+
+            <button
+                    type="button"
+                    class="button button-outline"
+                    id="clear-nearby-location">
+                Clear Location
+            </button>
+
+            {% endif %}
+
+        </div>
+
+        {% if nearby_active %}
+        <p class="nearby-status">
+            Showing gatherings within
+            <strong>{{ nearby_radius }} miles</strong>
+            of your location.
+        </p>
+        {% endif %}
+
+        <p
+                id="nearby-location-status"
+                role="status"
+                aria-live="polite">
+        </p>
+
+    </form>
+
+</div>
+
+{% endif %}
+{% if not mine %}
+<form method="get" action="{% url 'posts' %}"
+      class="post-search">
+    <div>
+        {{ search_form.q.as_field_group }}
     </div>
     {% if advanced_filters %}
-      <input type="hidden" name="filters" value="advanced">
-      <fieldset>
+    <input type="hidden" name="filters" value="advanced">
+    <fieldset>
         <legend>Advanced filters</legend>
         {% for field in search_form %}
-          {% if field.name != 'q' %}
-            <div>{{ field.as_field_group }}</div>
-          {% endif %}
+        {% if field.name != 'q' %}
+        <div>{{ field.as_field_group }}</div>
+        {% endif %}
         {% endfor %}
-      </fieldset>
+    </fieldset>
     {% endif %}
     <div class="gathering-actions">
-      <button type="submit" class="button">Search</button>
-      {% if advanced_filters %}
+        <button type="submit" class="button">Search</button>
+        {% if advanced_filters %}
         <button type="submit" name="filters" value="default" class="button button-outline">
-          {% if has_meal_profile %}Use saved preferences{% else %}Clear filters{% endif %}
+            {% if has_meal_profile %}Use saved preferences{% else %}Clear filters{% endif %}
         </button>
-      {% else %}
+        {% else %}
         <button type="submit" name="filters" value="open" class="button button-outline">
-          Advanced filters
+            Advanced filters
         </button>
-      {% endif %}
+        {% endif %}
     </div>
     {% if using_saved_filters %}
-      <p class="muted">Using your saved dietary preferences and allergies.</p>
+    <p class="muted">Using your saved dietary preferences and allergies.</p>
     {% endif %}
     {% if allergen_filters_active %}
-      <p class="muted">Allergen filters use host declarations. Check ingredients and cross-contact with the host.</p>
+    <p class="muted">Allergen filters use host declarations. Check ingredients and cross-contact with the host.</p>
     {% endif %}
-  </form>
-  {% if keyword_fallback %}
-    <p role="status">Semantic search is unavailable for these gatherings. Showing keyword results.</p>
-  {% endif %}
+</form>
+{% if keyword_fallback %}
+<p role="status">Semantic search is unavailable for these gatherings. Showing keyword results.</p>
+{% endif %}
 {% endif %}
 
 <div class="gathering-card-grid">
 
-  {% for gathering in gatherings %}
+    {% for gathering in gatherings %}
 
     <div class="card gathering-post-card">
 
-      <div class="page-heading">
-        <div>
-          <h4>{{ gathering.title }}</h4>
-          <span class="badge primary">
+        <div class="page-heading">
+            <div>
+                <h4>{{ gathering.title }}</h4>
+                <span class="badge primary">
             {{ gathering.get_status_display }}
           </span>
+            </div>
         </div>
-      </div>
 
-      {% if gathering.meal_image %}
+        {% if gathering.meal_image %}
         <img
-          src="{{ gathering.meal_image.url }}"
-          alt="{{ gathering.title }}"
-          class="gathering-card-image">
-      {% endif %}
-
-      <p>
-        {{ gathering.description|truncatewords:25 }}
-      </p>
-
-      <p>
-        <strong>Cuisine:</strong>
-        {{ gathering.cuisine_type }}
-      </p>
-
-      <p>
-        <strong>Date:</strong>
-        {{ gathering.date_time|date:"M j, Y, g:i A" }}
-      </p>
-
-      <p>
-        <strong>Location:</strong>
-        {{ gathering.location }}
-      </p>
-
-      <p>
-        <strong>Maximum Guests:</strong>
-        {{ gathering.max_guests }}
-      </p>
-
-      <div class="gathering-actions">
-        <a href="{% url 'gathering_detail' gathering.id %}" class="button">View Gathering</a>
-        {% if mine %}
-          <a href="{% url 'gathering_delete' gathering.id %}" class="button button-outline"
-             aria-label="Delete {{ gathering.title }}">Delete</a>
+                src="{{ gathering.meal_image.url }}"
+                alt="{{ gathering.title }}"
+                class="gathering-card-image">
         {% endif %}
-      </div>
+
+        <p>
+            {{ gathering.description|truncatewords:25 }}
+        </p>
+
+        <p>
+            <strong>Cuisine:</strong>
+            {{ gathering.cuisine_type }}
+        </p>
+
+        <p>
+            <strong>Date:</strong>
+            {{ gathering.date_time|date:"M j, Y, g:i A" }}
+        </p>
+
+        <p>
+            <strong>Location:</strong>
+            {{ gathering.location }}
+        </p>
+
+        {% if nearby_active %}
+        <p>
+        <span class="distance-label">
+            📍 {{ gathering.distance_miles|floatformat:1 }} miles away
+        </span>
+        </p>
+        {% endif %}
+
+        <p>
+            <strong>Maximum Guests:</strong>
+            {{ gathering.max_guests }}
+        </p>
+
+        <div class="gathering-actions">
+            <a href="{% url 'gathering_detail' gathering.id %}" class="button">View Gathering</a>
+            {% if mine %}
+            <a href="{% url 'gathering_delete' gathering.id %}" class="button button-outline"
+               aria-label="Delete {{ gathering.title }}">Delete</a>
+            {% endif %}
+        </div>
 
     </div>
 
-  {% endfor %}
+    {% endfor %}
 
-  {% if not mine and not search_active %}
+    {% if not mine and not search_active and not nearby_active %}
 
     <!-- Existing sample post: Taco Tuesday -->
     <div class="card gathering-post-card">
 
-      <div class="page-heading">
-        <div>
-          <h4>Taco Tuesday Night</h4>
-          <span class="badge secondary">
+        <div class="page-heading">
+            <div>
+                <h4>Taco Tuesday Night</h4>
+                <span class="badge secondary">
             Community Favorite
           </span>
+            </div>
         </div>
-      </div>
 
-      <img
-        src="{% static 'images/TacoTuesdayNight.jpg' %}"
-        alt="Taco Tuesday"
-        class="gathering-card-image">
+        <img
+                src="{% static 'images/TacoTuesdayNight.jpg' %}"
+                alt="Taco Tuesday"
+                class="gathering-card-image">
 
-      <p>
-        We got together to try out a brand new
-        spicy salsa recipe. Everyone loved
-        the homemade guacamole!
-      </p>
+        <p>
+            We got together to try out a brand new
+            spicy salsa recipe. Everyone loved
+            the homemade guacamole!
+        </p>
 
-      <a href="{% url 'recipes' %}"
-         class="button button-outline">
-        Browse Recipes
-      </a>
+        <a href="{% url 'recipes' %}"
+           class="button button-outline">
+            Browse Recipes
+        </a>
 
     </div>
 
     <!-- Existing sample post: Sunday Brunch -->
     <div class="card gathering-post-card">
 
-      <div class="page-heading">
-        <div>
-          <h4>Sunday Morning Brunch</h4>
-          <span class="badge primary">
+        <div class="page-heading">
+            <div>
+                <h4>Sunday Morning Brunch</h4>
+                <span class="badge primary">
             Hosted
           </span>
+            </div>
         </div>
-      </div>
 
-      <img
-        src="{% static 'images/SundayMorningBrunch.jpg' %}"
-        alt="Sunday Morning Brunch"
-        class="gathering-card-image">
+        <img
+                src="{% static 'images/SundayMorningBrunch.jpg' %}"
+                alt="Sunday Morning Brunch"
+                class="gathering-card-image">
 
-      <p>
-        Fluffy buttermilk waffles, fresh
-        berries, and dark roast coffee
-        with neighbors.
-      </p>
+        <p>
+            Fluffy buttermilk waffles, fresh
+            berries, and dark roast coffee
+            with neighbors.
+        </p>
 
-      <a href="{% url 'recipes' %}"
-         class="button button-outline">
-        Browse Recipes
-      </a>
+        <a href="{% url 'recipes' %}"
+           class="button button-outline">
+            Browse Recipes
+        </a>
 
     </div>
 
-  {% endif %}
+    {% endif %}
 
 </div>
 
+
 {% if mine and not gatherings %}
-  <p>You haven't hosted any gatherings yet.</p>
-{% elif search_active and not search_form.errors and not gatherings %}
-  {% if using_saved_filters %}
-    <p>No gatherings matched with your saved preferences. Open Advanced filters to change the filters for this search.</p>
-  {% else %}
-    <p>No gatherings matched your search.</p>
-  {% endif %}
+
+<p>You haven't hosted any gatherings yet.</p>
+
+{% elif not search_form.errors and not gatherings %}
+
+{% if nearby_active %}
+
+<p>
+    No gatherings found within
+    {{ nearby_radius }} miles of your location.
+    Try increasing your search radius.
+</p>
+
+{% elif search_active %}
+
+{% if using_saved_filters %}
+
+<p>
+    No gatherings matched with your saved preferences.
+    Open Advanced filters to change the filters for this search.
+</p>
+
+{% else %}
+
+<p>No gatherings matched your search.</p>
+
 {% endif %}
 
-{% if advanced_filters %}
-  <script src="{% static 'users/allergies.js' %}" defer
-          {% if request.user.is_authenticated %}data-suggestions-url="{% url 'users:allergy_suggestions' %}"{% endif %}></script>
 {% endif %}
+
+{% endif %}
+
+
+{% if advanced_filters %}
+<script src="{% static 'users/allergies.js' %}" defer
+        {% if request.user.is_authenticated %}data-suggestions-url="{% url 'users:allergy_suggestions' %}" {% endif
+        %}></script>
+{% endif %}
+<script
+        src="{% static 'posts/nearby-filter.js' %}"
+        defer>
+</script>
 {% endblock %}
