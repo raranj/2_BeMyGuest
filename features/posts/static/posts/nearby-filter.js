@@ -66,5 +66,3 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
 });
-
-<script src="{% static 'posts/nearby-filter.js' %}?v=3" defer></script>

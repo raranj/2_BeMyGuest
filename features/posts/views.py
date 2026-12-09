@@ -147,7 +147,7 @@ class MealGatheringForm(forms.ModelForm):
         self.fields["location"].help_text = (
             "Enter a public venue or approximate area. "
             "Avoid entering an exact home address. "
-            "Use the map below to select a location pin."
+            "Attach your current location below to enable nearby searches."
         )
         if not self.is_bound:
             self.initial["dietary_tags"] = [
