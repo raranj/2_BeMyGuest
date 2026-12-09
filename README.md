@@ -310,14 +310,10 @@ Manual functional testing should also cover registration, login, recipe creation
 
 ## Known Limitations and Future Improvements
 
-- Invitation requests currently use browser-side storage rather than database-backed communication between accounts.
 - AI-generated dietary and allergen suggestions require user review.
 - Geographic filtering requires browser location permission.
-- Older gatherings without geographical coordinates do not appear in distance-filtered results.
 - Hosts can currently attach their present location rather than select a remote venue.
-- Community ratings can be displayed, but automated review collection and rating aggregation are not implemented.
 - Google OAuth requires separate credential configuration.
-- The provided development setup is intended for local execution. Production deployment requires additional security and hosting configuration.
 
 ## Conclusion
 
