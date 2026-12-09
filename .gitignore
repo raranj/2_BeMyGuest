@@ -1,10 +1,39 @@
+# IDE and operating system files
 .idea/
+.vscode/
+.DS_Store
+
+# Environment files and credentials
 .env
+.env.*
+!.env.example
+client_secret*.json
+credentials.json
+
+# Python files
 __pycache__/
-.venv/
 *.pyc
+*.pyo
+
+# Virtual environments
+.venv/
+venv/
+
+# AI models
 /data/recipe-model/
+*.safetensors
+*.pt
+*.pth
+*.gguf
+
+# Generated evaluation results
 /data/dashboard/
 
-client_secret_834918708579-h66nbvmaq8f5ph5h44fea1boeg72l49o.apps.googleusercontent.com.json
+# Database backups and temporary files
+/data/db_backup.sqlite3
+*.sqlite3-journal
+*.sqlite3-wal
+*.sqlite3-shm
 
+# Logs
+*.log
