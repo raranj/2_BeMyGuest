@@ -102,16 +102,7 @@
         </button>
         {% endif %}
     </div>
-    {% if using_saved_filters %}
-    <p class="muted">Using your saved dietary preferences and allergies.</p>
-    {% endif %}
-    {% if allergen_filters_active %}
-    <p class="muted">Allergen filters use host declarations. Check ingredients and cross-contact with the host.</p>
-    {% endif %}
-</form>
-{% if keyword_fallback %}
-<p role="status">Semantic search is unavailable for these gatherings. Showing keyword results.</p>
-{% endif %}
+    </form>
 {% endif %}
 
 <div class="gathering-card-grid">
